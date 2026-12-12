@@ -12,9 +12,11 @@ on:
 permissions:
   contents: read
 
+# Cada PR tiene su propio grupo (así no se cancelan entre sí) y el despliegue a
+# producción nunca se cancela a medias ni por culpa de un PR.
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.head_ref) || 'production' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
