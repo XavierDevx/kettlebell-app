@@ -31,9 +31,21 @@ export const ROUTINE_TYPES = [
   "ppl",
   "upper_lower",
   "fullbody",
+  "libre",
+  "arnold",
+  "push_pull",
+  "emom",
+  "amrap",
+  "tabata",
+  "circuito",
 ] as const;
 
 export type RoutineType = (typeof ROUTINE_TYPES)[number];
+
+/** division = reparto de músculos; libre = elige el usuario; formato = protocolo de trabajo. */
+export type RoutineFamily = "division" | "libre" | "formato";
+
+export type FormatKind = "emom" | "amrap" | "tabata" | "circuito";
 
 export type FrequencyOption = 1 | 2;
 
@@ -69,6 +81,8 @@ export interface RoutineConfig {
   durationMinutes: number;
   daysCount: number;
   seed: number;
+  /** Músculos elegidos por el usuario; solo se usa con `routineType: "libre"`. */
+  freeMuscles?: readonly MuscleId[];
 }
 
 export interface PrescribedExercise {
@@ -85,6 +99,8 @@ export interface WorkoutBlock {
   blockType: "warmup" | "strength" | "conditioning" | "accessory" | "cooldown";
   allocatedMinutes: number;
   exercises: readonly PrescribedExercise[];
+  /** Presente en bloques de formato (EMOM, AMRAP, Tabata, Circuito). */
+  protocol?: { kind: FormatKind; summary: string };
 }
 
 export interface DayWorkout {

@@ -1,4 +1,5 @@
 import { KETTLEBELL_EXERCISES } from "./kettlebell-exercises";
+import { ROUTINE_CATALOG } from "./routine-catalog";
 import { routineConfigSchema } from "./schemas";
 import type {
   DayWorkout,
@@ -6,7 +7,6 @@ import type {
   MuscleId,
   PrescribedExercise,
   RoutineConfig,
-  RoutineType,
   WeeklyRoutine,
   WorkoutBlock,
 } from "./types";
@@ -16,13 +16,6 @@ interface DayTemplate {
   targetMuscles: readonly MuscleId[];
   intensityBias: "strength" | "hypertrophy" | "conditioning" | "recovery";
 }
-
-const ROUTINE_LABELS: Record<RoutineType, string> = {
-  weider: "Weider (Por Grupos Musculares)",
-  ppl: "Push / Pull / Legs",
-  upper_lower: "Upper / Lower (Tren Superior / Inferior)",
-  fullbody: "Fullbody (Cuerpo Completo)",
-};
 
 const PUSH_MUSCLES: readonly MuscleId[] = ["chest", "shoulders", "triceps", "core"];
 const PULL_MUSCLES: readonly MuscleId[] = [
@@ -391,6 +384,10 @@ function buildDayTemplates(
     }
 
     return { templates, adaptationNote };
+  }
+
+  if (routineType !== "fullbody") {
+    throw new Error(`Tipo de rutina aún no soportado: ${routineType}`);
   }
 
   // Fullbody (1 to 7 days)
@@ -921,7 +918,7 @@ export function generateWeeklyRoutine(
 
   return {
     config,
-    routineLabel: ROUTINE_LABELS[config.routineType],
+    routineLabel: ROUTINE_CATALOG[config.routineType].fullLabel,
     frequencyLabel,
     adaptationNote,
     generatedAtIso: new Date().toISOString(),
