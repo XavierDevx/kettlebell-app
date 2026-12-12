@@ -8,8 +8,11 @@
   --bg-surface: #FFFFFF;
   --text-primary: #0D0E10;
   --text-secondary: #4B5563;
-  --accent-primary: #E62E2D;
-  --accent-hover: #C42221;
+  /* Texto, bordes y gráficos de acento: 5,26:1 sobre el lienzo (WCAG AA ≥ 4,5:1). */
+  --accent-primary: #C42221;
+  /* Fondos con texto blanco encima: 5,84:1 sobre blanco. */
+  --accent-solid: #C42221;
+  --accent-hover: #A81B1A;
   --accent-secondary-muscle: rgba(230, 46, 45, 0.35);
   --border-technical: #D1D5DB;
   --border-strong: #0D0E10;
@@ -24,8 +27,10 @@
   --bg-surface: #16181D;
   --text-primary: #F2F3F5;
   --text-secondary: #9CA3AF;
-  --accent-primary: #E62E2D;
-  --accent-hover: #C42221;
+  /* En oscuro el texto de acento se aclara (6,37:1 sobre el lienzo, 5,86:1 sobre superficies). */
+  --accent-primary: #FF5C5A;
+  --accent-solid: #C42221;
+  --accent-hover: #A81B1A;
   --accent-secondary-muscle: rgba(230, 46, 45, 0.42);
   --border-technical: #2D3139;
   --border-strong: #E5E7EB;

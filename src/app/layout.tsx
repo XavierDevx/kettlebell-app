@@ -81,7 +81,7 @@ export default function RootLayout({
         <meta name="referrer" content="strict-origin-when-cross-origin" />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-screen antialiased selection:bg-[var(--accent-primary)] selection:text-white">
+      <body className="min-h-screen antialiased selection:bg-[var(--accent-solid)] selection:text-white">
         {children}
       </body>
     </html>

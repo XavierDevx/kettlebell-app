@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import {
   FilePdf,
   MicrosoftExcelLogo,
@@ -11,8 +11,6 @@ import {
 } from "@phosphor-icons/react";
 import { getMuscleDefinition } from "@/domain/muscle-relations";
 import type { DayWorkout, WeeklyRoutine } from "@/domain/types";
-import { downloadRoutineExcel } from "@/lib/export-excel";
-import { downloadRoutinePdf } from "@/lib/export-pdf";
 
 interface RoutineViewerProps {
   routine: WeeklyRoutine;
@@ -37,7 +35,7 @@ function DayCard({ day }: { day: DayWorkout }) {
     <article className="border border-[var(--border-technical)] bg-[var(--bg-surface)] rounded-[3px] p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[var(--border-technical)]">
         <div>
-          <span className="inline-block font-mono-tech text-[11px] font-bold uppercase px-2 py-0.5 rounded-[2px] bg-[var(--accent-primary)] text-white">
+          <span className="inline-block font-mono-tech text-[11px] font-bold uppercase px-2 py-0.5 rounded-[2px] bg-[var(--accent-solid)] text-white">
             {day.label}
           </span>
           <h3 className="text-lg sm:text-xl font-extrabold text-[var(--text-primary)] mt-1.5">
@@ -140,14 +138,37 @@ export function RoutineViewer({ routine }: RoutineViewerProps) {
         ? selectedDay
         : 1;
 
+  const tabKeys: (number | "all")[] = [
+    ...routine.days.map((d) => d.dayNumber),
+    ...(routine.days.length > 1 ? (["all"] as const) : []),
+  ];
+  const tabId = (key: number | "all") => `day-tab-${key}`;
+
+  // Teclado del patrón WAI-ARIA de pestañas: flechas, Inicio y Fin (activación automática).
+  const handleTabsKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const index = tabKeys.indexOf(activeDayNumber);
+    let next = -1;
+    if (event.key === "ArrowRight") next = (index + 1) % tabKeys.length;
+    else if (event.key === "ArrowLeft") next = (index - 1 + tabKeys.length) % tabKeys.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = tabKeys.length - 1;
+    if (next < 0) return;
+    event.preventDefault();
+    const key = tabKeys[next]!;
+    setSelectedDay(key);
+    document.getElementById(tabId(key))?.focus();
+  };
+
   const visibleDays =
     activeDayNumber === "all"
       ? routine.days
       : routine.days.filter((d) => d.dayNumber === activeDayNumber);
 
-  const handleExportPdf = () => {
+  // jsPDF y la librería de Excel pesan ~100 KB: se descargan al exportar, no al abrir la página.
+  const handleExportPdf = async () => {
     setExportStatus({ state: "exporting", format: "pdf" });
     try {
+      const { downloadRoutinePdf } = await import("@/lib/export-pdf");
       const filename = downloadRoutinePdf(routine);
       setExportStatus({
         state: "success",
@@ -164,6 +185,7 @@ export function RoutineViewer({ routine }: RoutineViewerProps) {
   const handleExportExcel = async () => {
     setExportStatus({ state: "exporting", format: "excel" });
     try {
+      const { downloadRoutineExcel } = await import("@/lib/export-excel");
       const filename = await downloadRoutineExcel(routine);
       setExportStatus({
         state: "success",
@@ -200,9 +222,9 @@ export function RoutineViewer({ routine }: RoutineViewerProps) {
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
-            onClick={handleExportPdf}
+            onClick={() => void handleExportPdf()}
             disabled={exportStatus.state === "exporting"}
-            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-[3px] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white font-mono-tech text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-[3px] bg-[var(--accent-solid)] hover:bg-[var(--accent-hover)] text-white font-mono-tech text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
           >
             <FilePdf size={18} weight="bold" aria-hidden="true" />
             Exportar PDF
@@ -252,19 +274,23 @@ export function RoutineViewer({ routine }: RoutineViewerProps) {
         className="flex flex-wrap gap-1.5 mt-4 pb-4 border-b border-[var(--border-technical)]"
         role="tablist"
         aria-label="Días de la rutina"
+        onKeyDown={handleTabsKeyDown}
       >
         {routine.days.map((day) => {
           const isActive = activeDayNumber === day.dayNumber;
           return (
             <button
               key={day.dayNumber}
+              id={tabId(day.dayNumber)}
               type="button"
               role="tab"
               aria-selected={isActive}
+              aria-controls="day-panel"
+              tabIndex={isActive ? 0 : -1}
               onClick={() => setSelectedDay(day.dayNumber)}
               className={`min-h-[40px] px-3 py-1.5 rounded-[2px] border font-mono-tech text-xs font-bold uppercase transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
                 isActive
-                  ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white"
+                  ? "border-[var(--accent-primary)] bg-[var(--accent-solid)] text-white"
                   : "border-[var(--border-technical)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
               }`}
             >
@@ -275,9 +301,12 @@ export function RoutineViewer({ routine }: RoutineViewerProps) {
 
         {routine.days.length > 1 && (
           <button
+            id={tabId("all")}
             type="button"
             role="tab"
             aria-selected={activeDayNumber === "all"}
+            aria-controls="day-panel"
+            tabIndex={activeDayNumber === "all" ? 0 : -1}
             onClick={() => setSelectedDay("all")}
             className={`min-h-[40px] px-3 py-1.5 rounded-[2px] border font-mono-tech text-xs font-bold uppercase transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
               activeDayNumber === "all"
@@ -290,7 +319,12 @@ export function RoutineViewer({ routine }: RoutineViewerProps) {
         )}
       </div>
 
-      <div className="mt-4 space-y-4">
+      <div
+        id="day-panel"
+        role="tabpanel"
+        aria-labelledby={tabId(activeDayNumber)}
+        className="mt-4 space-y-4"
+      >
         {visibleDays.map((day) => (
           <DayCard key={day.dayNumber} day={day} />
         ))}

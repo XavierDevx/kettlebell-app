@@ -114,7 +114,7 @@ export function RoutineTypeCarousel({ value, onChange }: RoutineTypeCarouselProp
               onKeyDown={(event) => handleKeyDown(event, index)}
               className={`snap-start shrink-0 basis-[72%] sm:basis-[calc(50%-5px)] lg:basis-[calc(25%-8px)] text-left min-h-[88px] p-3 rounded-[3px] border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
                 isSelected
-                  ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white"
+                  ? "border-[var(--accent-primary)] bg-[var(--accent-solid)] text-white"
                   : "border-[var(--border-technical)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
               }`}
             >

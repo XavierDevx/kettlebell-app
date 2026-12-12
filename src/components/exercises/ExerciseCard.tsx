@@ -100,7 +100,7 @@ function ExerciseMedia({
         href={getVideoUrl(exercise)}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-[2px] border border-[var(--accent-primary)] text-[var(--accent-primary)] font-mono-tech text-[11px] font-bold uppercase hover:bg-[var(--accent-primary)] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+        className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-[2px] border border-[var(--accent-primary)] text-[var(--accent-primary)] font-mono-tech text-[11px] font-bold uppercase hover:bg-[var(--accent-solid)] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
       >
         <Play size={14} weight="fill" aria-hidden="true" />
         Ver técnica en YouTube

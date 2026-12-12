@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Los PR (también los de Dependabot) pasan las mismas comprobaciones, sin desplegar.
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 # Permisos mínimos por defecto; cada job pide solo lo que necesita.
@@ -32,11 +35,13 @@ jobs:
       - run: npm run build
         env:
           PAGES_BASE_PATH: /kettlebell-app
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: out
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:

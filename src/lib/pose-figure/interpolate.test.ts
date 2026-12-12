@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeSkeleton } from "./geometry";
+import { computeSkeleton, LIMB } from "./geometry";
 import type { Pose, Vec } from "./geometry";
 import { animationPeriod, animationProgress, lerpPose, lerpSequence } from "./interpolate";
 import { PHASE_WEIGHTS, POSE_DRAWINGS } from "./poses";
@@ -56,6 +56,55 @@ describe("lerpPose", () => {
     expect(a.farFoot).toBeUndefined();
     expect(b.farFoot).toBeDefined();
     expect(computeSkeleton(lerpPose(a, b, 0.5)).far?.ankle).toBeDefined();
+  });
+});
+
+describe("smoothness", () => {
+  const joints = (pose: Pose): Vec[] => {
+    const sk = computeSkeleton(pose);
+    return [
+      sk.hip, sk.shoulder, sk.head, sk.nearKnee, sk.nearAnkle, sk.nearElbow, sk.nearWrist,
+      ...(sk.far ? [sk.far.knee, sk.far.ankle, sk.far.elbow, sk.far.wrist].filter((p): p is Vec => !!p) : []),
+    ];
+  };
+
+  it("never moves a joint abruptly between two nearby instants of any animation", () => {
+    const steps = 200;
+    const jumps: string[] = [];
+    for (const [id, poses] of Object.entries(POSE_DRAWINGS)) {
+      const weights = PHASE_WEIGHTS[id];
+      let previous = joints(lerpSequence(poses, 0, weights));
+      for (let i = 1; i <= steps; i++) {
+        const current = joints(lerpSequence(poses, i / steps, weights));
+        current.forEach((point, j) => {
+          const jump = Math.hypot(point[0] - previous[j]![0], point[1] - previous[j]![1]);
+          if (jump >= 10) jumps.push(`${id} u=${i / steps} articulación ${j}: ${jump.toFixed(1)}`);
+        });
+        previous = current;
+      }
+    }
+    expect(jumps).toEqual([]);
+  });
+});
+
+describe("reach", () => {
+  it("never asks a hand or a foot to be farther than its limb can stretch", () => {
+    const tooFar: string[] = [];
+    for (const [id, poses] of Object.entries(POSE_DRAWINGS)) {
+      poses.forEach((pose, index) => {
+        const sk = computeSkeleton(pose);
+        const check = (from: Vec, to: Vec | undefined, max: number, name: string) => {
+          if (!to) return;
+          const d = Math.hypot(to[0] - from[0], to[1] - from[1]);
+          if (d > max + 0.5) tooFar.push(`${id} pose ${index + 1}: ${name} a ${d.toFixed(1)} (máx ${max})`);
+        };
+        check(sk.shoulder, pose.nearHand, LIMB.upperArm + LIMB.forearm, "mano cercana");
+        check(sk.shoulder, pose.farHand, LIMB.upperArm + LIMB.forearm, "mano lejana");
+        check(pose.hip, pose.nearFoot, LIMB.thigh + LIMB.shin, "pie cercano");
+        check(pose.hip, pose.farFoot, LIMB.thigh + LIMB.shin, "pie lejano");
+      });
+    }
+    expect(tooFar).toEqual([]);
   });
 });
 

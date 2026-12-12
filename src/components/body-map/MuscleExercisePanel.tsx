@@ -28,7 +28,7 @@ export interface MuscleExplorerSectionProps {
 const MATCH_BADGE_MAP = {
   primary: {
     label: "Músculo principal",
-    className: "bg-[var(--accent-primary)] text-white border-[var(--accent-primary)]",
+    className: "bg-[var(--accent-solid)] text-white border-[var(--accent-primary)]",
   },
   secondary: {
     label: "Sinergista directo",
@@ -110,7 +110,7 @@ export function MuscleExplorerSection({
             aria-pressed={includeRelated}
             className={`inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-[2px] border font-mono-tech text-xs font-bold uppercase transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
               includeRelated
-                ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white"
+                ? "border-[var(--accent-primary)] bg-[var(--accent-solid)] text-white"
                 : "border-[var(--border-technical)] bg-[var(--bg-canvas)] text-[var(--text-primary)]"
             }`}
           >
@@ -163,7 +163,7 @@ export function MuscleExplorerSection({
                     aria-pressed={isSelected}
                     className={`min-h-[34px] px-2.5 py-1 rounded-[2px] border font-mono-tech text-[11px] font-bold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
                       isSelected
-                        ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white"
+                        ? "border-[var(--accent-primary)] bg-[var(--accent-solid)] text-white"
                         : isRelated
                           ? "border-[var(--accent-primary)] bg-[var(--accent-secondary-muscle)] text-[var(--text-primary)]"
                           : "border-[var(--border-technical)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -217,8 +217,8 @@ export function MuscleExplorerSection({
                       onClick={() => onSelectMuscle(relId)}
                       className={`min-h-[32px] px-2.5 py-1 rounded-[2px] border font-mono-tech text-[11px] font-bold transition-colors cursor-pointer ${
                         isAlreadySelected
-                          ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white"
-                          : "border-[var(--accent-primary)] bg-[var(--accent-secondary-muscle)] text-[var(--text-primary)] hover:bg-[var(--accent-primary)] hover:text-white"
+                          ? "border-[var(--accent-primary)] bg-[var(--accent-solid)] text-white"
+                          : "border-[var(--accent-primary)] bg-[var(--accent-secondary-muscle)] text-[var(--text-primary)] hover:bg-[var(--accent-solid)] hover:text-white"
                       }`}
                     >
                       + {relDef.name}

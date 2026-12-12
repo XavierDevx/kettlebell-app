@@ -1,4 +1,4 @@
-import { defaultToe } from "./geometry";
+import { defaultToe, shoulderOf, toRotationalBend } from "./geometry";
 import type { Pose, PoseBell, Vec } from "./geometry";
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -9,6 +9,23 @@ const lerpAngle = (a: number, b: number, t: number) => {
   const delta = ((((b - a) % 360) + 540) % 360) - 180;
   return a + delta * t;
 };
+
+/**
+ * El sentido de doblado se interpola de forma continua y en la convención
+ * rotacional: si cambia de lado, el miembro se endereza al cruzar en vez de
+ * saltar, y tampoco salta al pasar por la horizontal.
+ */
+function lerpLimbBend(
+  rootA: Vec, targetA: Vec, bendA: number | undefined,
+  rootB: Vec, targetB: Vec, bendB: number | undefined,
+  t: number
+): number {
+  return lerp(
+    toRotationalBend(rootA, targetA, bendA ?? 1),
+    toRotationalBend(rootB, targetB, bendB ?? 1),
+    t
+  );
+}
 
 const smoothstep = (x: number) => x * x * (3 - 2 * x);
 
@@ -72,10 +89,16 @@ export function lerpPose(a: Pose, b: Pose, t: number): Pose {
     farHand: hasFarHand
       ? lerpV(a.farHand ?? a.nearHand, b.farHand ?? b.nearHand, t)
       : undefined,
-    nearKnee: pick(a.nearKnee, b.nearKnee),
-    farKnee: pick(a.farKnee, b.farKnee),
-    nearElbow: pick(a.nearElbow, b.nearElbow),
-    farElbow: pick(a.farElbow, b.farElbow),
+    bendMode: "rotational",
+    nearKnee: lerpLimbBend(a.hip, a.nearFoot, a.nearKnee, b.hip, b.nearFoot, b.nearKnee, t),
+    farKnee: lerpLimbBend(a.hip, aFarFoot, a.farKnee, b.hip, bFarFoot, b.farKnee, t),
+    nearElbow: lerpLimbBend(
+      shoulderOf(a), a.nearHand, a.nearElbow, shoulderOf(b), b.nearHand, b.nearElbow, t
+    ),
+    farElbow: lerpLimbBend(
+      shoulderOf(a), a.farHand ?? a.nearHand, a.farElbow,
+      shoulderOf(b), b.farHand ?? b.nearHand, b.farElbow, t
+    ),
     bells: lerpBells(a.bells ?? [], b.bells ?? [], t),
     bench: pick(a.bench, b.bench),
   };

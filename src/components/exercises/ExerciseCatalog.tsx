@@ -109,7 +109,7 @@ export function ExerciseCatalog() {
             onClick={() => setAnimateAll((value) => !value)}
             className={`w-full min-h-[44px] px-3 rounded-[3px] border font-mono-tech text-xs font-bold uppercase transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
               animateAll
-                ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white"
+                ? "border-[var(--accent-primary)] bg-[var(--accent-solid)] text-white"
                 : "border-[var(--border-technical)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
             }`}
           >

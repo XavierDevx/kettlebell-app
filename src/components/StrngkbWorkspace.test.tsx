@@ -155,4 +155,37 @@ describe("StrngkbWorkspace", () => {
       await screen.findByRole("heading", { name: /Mapa Corporal y Ejercicios Kettlebell/i })
     ).toBeInTheDocument();
   });
+
+  it("exposes exactly one h1 in each mode", async () => {
+    render(<StrngkbWorkspace />);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("tab", { name: "Ejercicios" }));
+    const headings = await screen.findAllByRole("heading", { level: 1 });
+    expect(headings).toHaveLength(1);
+    expect(headings[0]).toHaveTextContent(/Ejercicios de kettlebell/i);
+  });
+
+  it("implements the full tab pattern for the days of the routine", () => {
+    render(<StrngkbWorkspace />);
+    const tabs = within(screen.getByRole("tablist", { name: "Días de la rutina" })).getAllByRole("tab");
+    expect(tabs.length).toBeGreaterThan(2);
+
+    // Solo la pestaña activa entra en el orden de tabulación y controla un panel.
+    expect(tabs.filter((tab) => tab.getAttribute("tabindex") === "0")).toHaveLength(1);
+    const panel = screen.getByRole("tabpanel", { name: tabs[0]!.textContent! });
+    expect(tabs[0]).toHaveAttribute("aria-controls", panel.id);
+
+    // Flecha derecha: activa y enfoca la siguiente; Fin: la última; flecha derecha en la última vuelve a la primera.
+    fireEvent.keyDown(tabs[0]!, { key: "ArrowRight" });
+    expect(tabs[1]).toHaveAttribute("aria-selected", "true");
+    expect(tabs[1]).toHaveFocus();
+    fireEvent.keyDown(tabs[1]!, { key: "End" });
+    expect(tabs[tabs.length - 1]).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(tabs[tabs.length - 1]!, { key: "ArrowRight" });
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(tabs[0]!, { key: "ArrowLeft" });
+    expect(tabs[tabs.length - 1]).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(tabs[tabs.length - 1]!, { key: "Home" });
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+  });
 });

@@ -43,7 +43,7 @@ export function ModeTabs({ mode, onChange }: ModeTabsProps) {
             onKeyDown={handleKeyDown}
             className={`min-h-[44px] px-5 font-mono-tech text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
               active
-                ? "bg-[var(--accent-primary)] text-white"
+                ? "bg-[var(--accent-solid)] text-white"
                 : "text-[var(--text-primary)] hover:text-[var(--accent-primary)]"
             }`}
           >

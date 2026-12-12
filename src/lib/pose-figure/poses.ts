@@ -431,7 +431,7 @@ export const POSE_DRAWINGS: Readonly<Record<string, Frames>> = {
       farFoot: [78, 118],
       farToe: [70, 121],
       nearHand: [101, 25],
-      farHand: [116, 92],
+      farHand: [112, 86],
       bells: [{ hand: "near", offset: [0, -8] }],
     },
     { ...OVERHEAD, bells: [{ hand: "near", offset: [2, -8] }] },
@@ -489,13 +489,13 @@ export const POSE_DRAWINGS: Readonly<Record<string, Frames>> = {
     { ...STAND, nearHand: [131, 40], bells: [{ hand: "near", offset: [9, 2] }] },
   ],
   "kb-one-arm-swing": [
-    { ...HINGE_START, farHand: [90, 88], bells: [{ hand: "near", offset: [-5, 8] }] },
+    { ...HINGE_START, farHand: [97, 86], bells: [{ hand: "near", offset: [-5, 8] }] },
     {
       hip: [97, 75],
       torso: 150,
       nearFoot: [100, 119],
       nearHand: [118, 70],
-      farHand: [90, 70],
+      farHand: [93, 68],
       bells: [{ hand: "near", offset: [6, 5] }],
     },
     {
@@ -511,7 +511,7 @@ export const POSE_DRAWINGS: Readonly<Record<string, Frames>> = {
       hip: [90, 75],
       torso: 140,
       nearFoot: [100, 119],
-      nearHand: [113, 83],
+      nearHand: [113, 81],
       bells: [{ hand: "near", offset: [0, 9] }],
     },
     {
@@ -530,7 +530,7 @@ export const POSE_DRAWINGS: Readonly<Record<string, Frames>> = {
       nearFoot: [100, 119],
       farFoot: [72, 105],
       farToe: [66, 109],
-      nearHand: [116, 89],
+      nearHand: [117, 80],
       bells: [{ hand: "near", offset: [1, 10] }],
     },
     {
@@ -579,7 +579,7 @@ export const POSE_DRAWINGS: Readonly<Record<string, Frames>> = {
       nearFoot: [88, 119],
       farFoot: [112, 119],
       nearHand: [106, 15],
-      farHand: [97, 80],
+      farHand: [98, 77],
       bells: [{ hand: "near", offset: [1, -8] }],
     },
     {

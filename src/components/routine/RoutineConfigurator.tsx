@@ -227,7 +227,7 @@ export function RoutineConfigurator({
                     aria-label={`${day} ${day === 1 ? "día" : "días"}`}
                     className={`min-h-[48px] rounded-[3px] border font-mono-tech text-sm font-bold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
                       active
-                        ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white"
+                        ? "border-[var(--accent-primary)] bg-[var(--accent-solid)] text-white"
                         : "border-[var(--border-technical)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                     }`}
                   >
