@@ -20,7 +20,6 @@ export const KETTLEBELL_EXERCISES: readonly KettlebellExercise[] = [
   },
   {
     id: "kb-one-arm-swing",
-    illustration: { dir: "One-Arm_Kettlebell_Swings" },
     name: "Kettlebell Swing a Una Mano",
     pattern: "Balístico",
     level: "Intermedio",
@@ -53,7 +52,6 @@ export const KETTLEBELL_EXERCISES: readonly KettlebellExercise[] = [
   },
   {
     id: "kb-single-leg-rdl",
-    illustration: { dir: "Kettlebell_One-Legged_Deadlift" },
     name: "Peso Muerto Rumano Unilateral",
     pattern: "Bisagra",
     level: "Intermedio",
@@ -86,7 +84,6 @@ export const KETTLEBELL_EXERCISES: readonly KettlebellExercise[] = [
   },
   {
     id: "kb-clean",
-    illustration: { dir: "One-Arm_Kettlebell_Clean" },
     name: "Kettlebell Clean (Cargada a Rack)",
     pattern: "Balístico",
     level: "Intermedio",
@@ -103,7 +100,6 @@ export const KETTLEBELL_EXERCISES: readonly KettlebellExercise[] = [
   },
   {
     id: "kb-snatch",
-    illustration: { dir: "One-Arm_Kettlebell_Snatch" },
     name: "Kettlebell Snatch (Arrancada)",
     pattern: "Balístico",
     level: "Avanzado",
@@ -120,7 +116,6 @@ export const KETTLEBELL_EXERCISES: readonly KettlebellExercise[] = [
   },
   {
     id: "kb-goblet-squat",
-    illustration: { dir: "Goblet_Squat" },
     name: "Goblet Squat (Sentadilla Copa)",
     pattern: "Sentadilla",
     level: "Principiante",
@@ -137,7 +132,6 @@ export const KETTLEBELL_EXERCISES: readonly KettlebellExercise[] = [
   },
   {
     id: "kb-double-front-squat",
-    illustration: { dir: "Front_Squats_With_Two_Kettlebells" },
     name: "Sentadilla Frontal Doble en Rack",
     pattern: "Sentadilla",
     level: "Intermedio",
@@ -234,7 +228,6 @@ export const KETTLEBELL_EXERCISES: readonly KettlebellExercise[] = [
   },
   {
     id: "kb-push-press",
-    illustration: { dir: "One-Arm_Kettlebell_Push_Press" },
     name: "Kettlebell Push Press",
     pattern: "Empuje",
     level: "Intermedio",
@@ -267,7 +260,6 @@ export const KETTLEBELL_EXERCISES: readonly KettlebellExercise[] = [
   },
   {
     id: "kb-floor-press",
-    illustration: { dir: "One-Arm_Kettlebell_Floor_Press" },
     name: "Floor Press Unilateral con Kettlebell",
     pattern: "Empuje",
     level: "Principiante",
@@ -284,7 +276,6 @@ export const KETTLEBELL_EXERCISES: readonly KettlebellExercise[] = [
   },
   {
     id: "kb-double-floor-press",
-    illustration: { dir: "Alternating_Floor_Press" },
     name: "Floor Press Doble Alterno",
     pattern: "Empuje",
     level: "Intermedio",
@@ -333,7 +324,6 @@ export const KETTLEBELL_EXERCISES: readonly KettlebellExercise[] = [
   },
   {
     id: "kb-single-arm-row",
-    illustration: { dir: "One-Arm_Kettlebell_Row" },
     name: "Remo a Una Mano en Bisagra",
     pattern: "Tracción",
     level: "Principiante",
@@ -366,7 +356,6 @@ export const KETTLEBELL_EXERCISES: readonly KettlebellExercise[] = [
   },
   {
     id: "kb-renegade-row",
-    illustration: { dir: "Alternating_Renegade_Row" },
     name: "Renegade Row en Plancha",
     pattern: "Tracción",
     level: "Avanzado",
@@ -479,7 +468,6 @@ export const KETTLEBELL_EXERCISES: readonly KettlebellExercise[] = [
   },
   {
     id: "kb-turkish-getup",
-    illustration: { dir: "Kettlebell_Turkish_Get-Up_Squat_style" },
     name: "Turkish Get-Up (Levantamiento Turco)",
     pattern: "Complejo",
     level: "Avanzado",
@@ -496,7 +484,6 @@ export const KETTLEBELL_EXERCISES: readonly KettlebellExercise[] = [
   },
   {
     id: "kb-windmill",
-    illustration: { dir: "Kettlebell_Windmill" },
     name: "Kettlebell Windmill (Molino)",
     pattern: "Core",
     level: "Intermedio",
@@ -577,7 +564,6 @@ export const KETTLEBELL_EXERCISES: readonly KettlebellExercise[] = [
   },
   {
     id: "kb-thruster",
-    illustration: { dir: "Kettlebell_Thruster" },
     name: "Kettlebell Thruster",
     pattern: "Complejo",
     level: "Intermedio",

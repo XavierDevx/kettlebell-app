@@ -34,15 +34,9 @@ describe("solveTwoBone", () => {
 });
 
 describe("pose drawings", () => {
-  const photoIds = new Set(
-    KETTLEBELL_EXERCISES.filter((e) => e.illustration).map((e) => e.id)
-  );
-
-  it("cover every exercise that has no photo", () => {
+  it("cover every exercise in the catalog", () => {
     for (const ex of KETTLEBELL_EXERCISES) {
-      if (!photoIds.has(ex.id)) {
-        expect(POSE_DRAWINGS[ex.id], `falta dibujo de ${ex.id}`).toBeDefined();
-      }
+      expect(POSE_DRAWINGS[ex.id], `falta dibujo de ${ex.id}`).toBeDefined();
     }
   });
 

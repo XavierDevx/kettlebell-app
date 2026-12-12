@@ -16,6 +16,18 @@ const HINGE_START = {
 } as const;
 const OVERHEAD = { ...STAND, nearHand: [101, 5] } as const;
 const WALK_A = { hip: [100, 73], torso: 180, nearFoot: [113, 119], farFoot: [87, 119] } as const;
+const SUPINE = {
+  hip: [112, 118],
+  torso: -90,
+  nearFoot: [132, 120],
+  nearToe: [138, 121],
+} as const;
+const PLANK = {
+  hip: [97.1, 101.6],
+  torso: 110,
+  nearFoot: [52, 118],
+  nearToe: [58, 124],
+} as const;
 const WALK_B = { hip: [100, 73], torso: 180, nearFoot: [87, 119], farFoot: [113, 119] } as const;
 
 export const POSE_DRAWINGS: Readonly<Record<string, Frames>> = {
@@ -292,5 +304,191 @@ export const POSE_DRAWINGS: Readonly<Record<string, Frames>> = {
   "kb-overhead-triceps": [
     { ...STAND, nearHand: [92, 30], nearElbow: 1, bells: [{ hand: "near", offset: [-3, 5] }] },
     { ...OVERHEAD, bells: [{ hand: "near", offset: [1, -8] }] },
+  ],
+  "kb-one-arm-swing": [
+    { ...HINGE_START, farHand: [90, 88], bells: [{ hand: "near", offset: [-5, 8] }] },
+    {
+      ...STAND,
+      nearHand: [131, 40],
+      farHand: [88, 50],
+      bells: [{ hand: "near", offset: [9, 2] }],
+    },
+  ],
+  "kb-single-leg-rdl": [
+    { ...STAND, nearHand: [105, 69], bells: [{ hand: "near", offset: [1, 10] }] },
+    {
+      hip: [90, 76],
+      torso: 95,
+      nearFoot: [100, 119],
+      farFoot: [42, 80],
+      farToe: [36, 86],
+      nearHand: [126, 104],
+      bells: [{ hand: "near", offset: [0, 9] }],
+    },
+  ],
+  "kb-clean": [
+    { ...HINGE_START, bells: [{ hand: "near", offset: [-5, 8] }] },
+    { ...STAND, nearHand: [107, 43], nearElbow: -1, bells: [{ hand: "near", offset: [4, -4] }] },
+  ],
+  "kb-snatch": [
+    { ...HINGE_START, bells: [{ hand: "near", offset: [-5, 8] }] },
+    { ...OVERHEAD, bells: [{ hand: "near", offset: [2, -8] }] },
+  ],
+  "kb-goblet-squat": [
+    { ...STAND, nearHand: [104, 52], nearElbow: -1, bells: [{ hand: "near", offset: [0, 6] }] },
+    {
+      hip: [84, 96],
+      torso: 160,
+      nearFoot: [100, 119],
+      nearHand: [106, 70],
+      nearElbow: -1,
+      bells: [{ hand: "near", offset: [0, 6] }],
+    },
+  ],
+  "kb-double-front-squat": [
+    {
+      ...STAND,
+      nearHand: [107, 44],
+      farHand: [105, 45],
+      nearElbow: -1,
+      farElbow: -1,
+      bells: [
+        { hand: "near", offset: [4, -4] },
+        { hand: "far", offset: [3, -5] },
+      ],
+    },
+    {
+      hip: [84, 96],
+      torso: 160,
+      nearFoot: [100, 119],
+      nearHand: [105, 60],
+      farHand: [104, 61],
+      nearElbow: -1,
+      farElbow: -1,
+      bells: [
+        { hand: "near", offset: [4, -4] },
+        { hand: "far", offset: [3, -5] },
+      ],
+    },
+  ],
+  "kb-push-press": [
+    {
+      hip: [100, 76],
+      torso: 180,
+      nearFoot: [100, 119],
+      nearHand: [107, 48],
+      nearElbow: -1,
+      bells: [{ hand: "near", offset: [4, -5] }],
+    },
+    { ...OVERHEAD, bells: [{ hand: "near", offset: [2, -8] }] },
+  ],
+  "kb-floor-press": [
+    { ...SUPINE, nearHand: [82, 100], nearElbow: -1, bells: [{ hand: "near", offset: [0, -7] }] },
+    { ...SUPINE, nearHand: [78, 86], bells: [{ hand: "near", offset: [0, -8] }] },
+  ],
+  "kb-double-floor-press": [
+    {
+      ...SUPINE,
+      nearHand: [78, 86],
+      farHand: [82, 100],
+      farElbow: -1,
+      bells: [
+        { hand: "near", offset: [0, -8] },
+        { hand: "far", offset: [0, -7] },
+      ],
+    },
+    {
+      ...SUPINE,
+      nearHand: [82, 100],
+      nearElbow: -1,
+      farHand: [78, 86],
+      bells: [
+        { hand: "near", offset: [0, -7] },
+        { hand: "far", offset: [0, -8] },
+      ],
+    },
+  ],
+  "kb-single-arm-row": [
+    {
+      hip: [86, 78],
+      torso: 100,
+      nearFoot: [100, 119],
+      nearHand: [123, 103],
+      farHand: [100, 90],
+      bells: [{ hand: "near", offset: [0, 9] }],
+    },
+    {
+      hip: [86, 78],
+      torso: 100,
+      nearFoot: [100, 119],
+      nearHand: [112, 84],
+      nearElbow: -1,
+      farHand: [100, 90],
+      bells: [{ hand: "near", offset: [0, 8] }],
+    },
+  ],
+  "kb-renegade-row": [
+    {
+      ...PLANK,
+      nearHand: [131, 112],
+      farHand: [120, 100],
+      farElbow: -1,
+      bells: [
+        { hand: "near", offset: [0, 8] },
+        { hand: "far", offset: [0, 8] },
+      ],
+    },
+    {
+      ...PLANK,
+      nearHand: [120, 100],
+      nearElbow: -1,
+      farHand: [131, 112],
+      bells: [
+        { hand: "near", offset: [0, 8] },
+        { hand: "far", offset: [0, 8] },
+      ],
+    },
+  ],
+  "kb-turkish-getup": [
+    {
+      ...SUPINE,
+      farFoot: [158, 118],
+      farToe: [164, 112],
+      nearHand: [78, 86],
+      bells: [{ hand: "near", offset: [0, -8] }],
+    },
+    { ...OVERHEAD, bells: [{ hand: "near", offset: [2, -8] }] },
+  ],
+  // Vista frontal: la cadera se desplaza a un lado y el tronco se inclina al otro.
+  "kb-windmill": [
+    {
+      hip: [100, 76],
+      torso: 180,
+      nearFoot: [88, 119],
+      farFoot: [112, 119],
+      nearHand: [101, 10],
+      farHand: [92, 72],
+      bells: [{ hand: "near", offset: [2, -8] }],
+    },
+    {
+      hip: [86, 80],
+      torso: 135,
+      nearFoot: [88, 119],
+      farFoot: [112, 119],
+      nearHand: [111, 24],
+      farHand: [102, 88],
+      bells: [{ hand: "near", offset: [0, -8] }],
+    },
+  ],
+  "kb-thruster": [
+    {
+      hip: [84, 96],
+      torso: 160,
+      nearFoot: [100, 119],
+      nearHand: [105, 60],
+      nearElbow: -1,
+      bells: [{ hand: "near", offset: [4, -4] }],
+    },
+    { ...OVERHEAD, bells: [{ hand: "near", offset: [2, -8] }] },
   ],
 };

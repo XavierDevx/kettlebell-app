@@ -47,24 +47,7 @@ describe("ExerciseCatalog", () => {
     expect(screen.getByText(/Ningún ejercicio coincide/i)).toBeInTheDocument();
   });
 
-  it("shows two illustration frames and a YouTube link for illustrated exercises", () => {
-    render(<ExerciseCatalog />);
-    fireEvent.change(screen.getByLabelText("Buscar ejercicio"), { target: { value: "goblet" } });
-    const card = cards()[0]!;
-    const img = within(card).getByRole("img");
-    expect(img).toHaveAttribute("alt", expect.stringMatching(/Goblet Squat.*inicial/i));
-    expect(img.getAttribute("src")).toContain("/exercises/Goblet_Squat/0.jpg");
-
-    fireEvent.click(within(card).getByRole("button", { name: /posición final/i }));
-    expect(within(card).getByRole("img").getAttribute("src")).toContain("/1.jpg");
-
-    const link = within(card).getByRole("link", { name: /Ver técnica en YouTube/i });
-    expect(link.getAttribute("href")).toContain("youtube.com/results?search_query=");
-    expect(link).toHaveAttribute("target", "_blank");
-    expect(link.getAttribute("rel")).toContain("noopener");
-  });
-
-  it("draws a schematic figure, with a toggle, for exercises without a photo", () => {
+  it("draws a schematic figure with a start/end toggle and a YouTube link", () => {
     render(<ExerciseCatalog />);
     fireEvent.change(screen.getByLabelText("Buscar ejercicio"), { target: { value: "bulgara" } });
     const card = cards()[0]!;
@@ -77,7 +60,7 @@ describe("ExerciseCatalog", () => {
     expect(within(card).getByRole("link", { name: /Ver técnica en YouTube/i })).toBeInTheDocument();
   });
 
-  it("gives every exercise a visual (photo or drawing), never the empty placeholder", () => {
+  it("gives every exercise a schematic drawing, never the empty placeholder", () => {
     render(<ExerciseCatalog />);
     expect(screen.queryByText(/Sin ilustración/i)).not.toBeInTheDocument();
     expect(screen.getAllByRole("img")).toHaveLength(KETTLEBELL_EXERCISES.length);

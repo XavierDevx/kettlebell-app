@@ -73,8 +73,6 @@ export interface KettlebellExercise {
   defaultSets: number;
   defaultRepsOrTime: string;
   defaultRestSeconds: number;
-  /** Carpeta bajo `public/exercises/` con las imágenes 0.jpg (inicio) y 1.jpg (final). */
-  illustration?: { dir: string };
   /** ID de un vídeo de YouTube curado; si falta se enlaza una búsqueda. */
   videoId?: string;
 }
