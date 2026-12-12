@@ -13,9 +13,6 @@ import type { RoutineType } from "./types";
 
 // Tipos cuya generación aún no está implementada (se vacía tarea a tarea).
 const PENDING_TYPES: ReadonlySet<RoutineType> = new Set<RoutineType>([
-  "libre",
-  "arnold",
-  "push_pull",
   "emom",
   "amrap",
   "tabata",
@@ -142,6 +139,74 @@ describe("routine catalog and schema", () => {
   });
 });
 
+describe("Arnold and Push-Pull splits", () => {
+  const build = (
+    routineType: "arnold" | "push_pull",
+    daysCount: number,
+    durationMinutes = 30
+  ) =>
+    generateWeeklyRoutine({
+      routineType,
+      frequency: 1,
+      durationMinutes,
+      daysCount,
+      seed: 1,
+    });
+
+  it("cycles Arnold A/B/C and always fills the chosen duration", () => {
+    const three = build("arnold", 3);
+    expect(three.days.map((d) => d.focusTitle.slice(0, 8))).toEqual([
+      "Arnold A",
+      "Arnold B",
+      "Arnold C",
+    ]);
+    for (let days = 1; days <= 7; days++) {
+      const routine = build("arnold", days);
+      expect(routine.days).toHaveLength(days);
+      for (const day of routine.days) expect(day.totalMinutes).toBe(30);
+    }
+    expect(build("arnold", 6).days[3]?.focusTitle).toMatch(/^Arnold A/);
+  });
+
+  it("explains the trimmed cycle when Arnold has fewer than 3 days", () => {
+    expect(build("arnold", 2).adaptationNote).toBeDefined();
+    expect(build("arnold", 3).adaptationNote).toBeUndefined();
+  });
+
+  it("alternates Push and Pull, adding Legs from 5 days", () => {
+    expect(build("push_pull", 4).days.map((d) => d.focusTitle.split(" ")[0])).toEqual([
+      "Push",
+      "Pull",
+      "Push",
+      "Pull",
+    ]);
+    const six = build("push_pull", 6);
+    expect(six.days.map((d) => d.focusTitle.split(" ")[0])).toEqual([
+      "Push",
+      "Pull",
+      "Legs",
+      "Push",
+      "Pull",
+      "Legs",
+    ]);
+    expect(six.adaptationNote).toBeDefined();
+    expect(build("push_pull", 4).adaptationNote).toBeUndefined();
+  });
+
+  it("targets the right muscles on each Push-Pull day", () => {
+    const [push, pull] = build("push_pull", 2).days;
+    expect(push?.targetMuscles).toContain("chest");
+    expect(push?.targetMuscles).not.toContain("upper_back");
+    expect(pull?.targetMuscles).toContain("upper_back");
+    expect(pull?.targetMuscles).not.toContain("chest");
+  });
+
+  it("reports a clear frequency label for both splits", () => {
+    expect(build("arnold", 3).frequencyLabel).toBe("División por grupos");
+    expect(build("push_pull", 3).frequencyLabel).toBe("División por grupos");
+  });
+});
+
 describe("generateWeeklyRoutine", () => {
   it("generates exact day count and matching duration across all splits and frequencies", () => {
     for (const routineType of ROUTINE_TYPES) {
@@ -169,6 +234,25 @@ describe("generateWeeklyRoutine", () => {
           }
         }
       }
+    }
+  });
+
+  it("builds the free routine from the muscles the user picked", () => {
+    const routine = generateWeeklyRoutine({
+      routineType: "libre",
+      frequency: 1,
+      durationMinutes: 30,
+      daysCount: 4,
+      seed: 1,
+      freeMuscles: ["chest", "glutes"],
+    });
+    expect(routine.days).toHaveLength(4);
+    expect(routine.frequencyLabel).toBe("Selección libre");
+    const trained = new Set(routine.days.flatMap((day) => day.targetMuscles));
+    expect(trained).toEqual(new Set(["chest", "glutes"]));
+    for (const day of routine.days) {
+      expect(day.focusTitle.startsWith("Libre — ")).toBe(true);
+      expect(day.totalMinutes).toBe(30);
     }
   });
 

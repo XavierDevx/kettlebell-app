@@ -1,4 +1,6 @@
+import { distributeMusclesAcrossDays } from "./free-routine";
 import { KETTLEBELL_EXERCISES } from "./kettlebell-exercises";
+import { MUSCLE_DEFINITIONS } from "./muscle-relations";
 import { ROUTINE_CATALOG } from "./routine-catalog";
 import { routineConfigSchema } from "./schemas";
 import type {
@@ -384,6 +386,81 @@ function buildDayTemplates(
     }
 
     return { templates, adaptationNote };
+  }
+
+  if (routineType === "arnold") {
+    const arnoldCycle: DayTemplate[] = [
+      {
+        focusTitle: "Arnold A — Pecho y Espalda",
+        targetMuscles: ["chest", "upper_back", "core"],
+        intensityBias: "strength",
+      },
+      {
+        focusTitle: "Arnold B — Hombros y Brazos",
+        targetMuscles: ["shoulders", "biceps", "triceps", "forearms"],
+        intensityBias: "hypertrophy",
+      },
+      {
+        focusTitle: "Arnold C — Piernas y Glúteos",
+        targetMuscles: ["quads", "glutes", "hamstrings", "calves", "lower_back"],
+        intensityBias: "strength",
+      },
+    ];
+    return {
+      templates: Array.from(
+        { length: daysCount },
+        (_, d) => arnoldCycle[d % arnoldCycle.length]!
+      ),
+      adaptationNote:
+        daysCount < 3
+          ? "Arnold completo necesita 3 días (A, B, C). Con menos días se recorta el ciclo: prioriza los grupos que más quieras desarrollar."
+          : undefined,
+    };
+  }
+
+  if (routineType === "push_pull") {
+    const pushDay: DayTemplate = {
+      focusTitle: "Push — Empuje (Pecho, Hombros, Tríceps)",
+      targetMuscles: PUSH_MUSCLES,
+      intensityBias: "strength",
+    };
+    const pullDay: DayTemplate = {
+      focusTitle: "Pull — Tracción (Espalda, Bíceps, Agarre)",
+      targetMuscles: PULL_MUSCLES,
+      intensityBias: "strength",
+    };
+    const legsDay: DayTemplate = {
+      focusTitle: "Legs — Piernas, Glúteos y Core",
+      targetMuscles: [...LEGS_MUSCLES, "core"],
+      intensityBias: "hypertrophy",
+    };
+    const withLegs = daysCount >= 5;
+    const cycle = withLegs ? [pushDay, pullDay, legsDay] : [pushDay, pullDay];
+    return {
+      templates: Array.from(
+        { length: daysCount },
+        (_, d) => cycle[d % cycle.length]!
+      ),
+      adaptationNote: withLegs
+        ? "Con 5 o más días se añade un día de piernas cada tercera sesión para no dejar el tren inferior sin trabajo."
+        : undefined,
+    };
+  }
+
+  if (routineType === "libre") {
+    const perDay = distributeMusclesAcrossDays(
+      config.freeMuscles ?? [],
+      daysCount
+    );
+    return {
+      templates: perDay.map((muscles) => ({
+        focusTitle: `Libre — ${muscles
+          .map((id) => MUSCLE_DEFINITIONS[id].name)
+          .join(", ")}`,
+        targetMuscles: muscles,
+        intensityBias: "hypertrophy" as const,
+      })),
+    };
   }
 
   if (routineType !== "fullbody") {
@@ -914,7 +991,9 @@ export function generateWeeklyRoutine(
       ? `Frecuencia ${config.frequency}`
       : config.routineType === "fullbody"
         ? `Frecuencia ${config.daysCount}x semana`
-        : "División por grupos";
+        : config.routineType === "libre"
+          ? "Selección libre"
+          : "División por grupos";
 
   return {
     config,
