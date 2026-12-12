@@ -64,12 +64,22 @@ describe("ExerciseCatalog", () => {
     expect(link.getAttribute("rel")).toContain("noopener");
   });
 
-  it("falls back to a text placeholder when there is no illustration", () => {
+  it("draws a schematic figure, with a toggle, for exercises without a photo", () => {
     render(<ExerciseCatalog />);
     fireEvent.change(screen.getByLabelText("Buscar ejercicio"), { target: { value: "bulgara" } });
     const card = cards()[0]!;
-    expect(within(card).queryByRole("img")).not.toBeInTheDocument();
-    expect(within(card).getByText(/Sin ilustración/i)).toBeInTheDocument();
+    const figure = within(card).getByRole("img");
+    expect(figure.tagName.toLowerCase()).toBe("svg");
+    expect(figure).toHaveAccessibleName(/posición inicial.*dibujo esquemático/i);
+
+    fireEvent.click(within(card).getByRole("button", { name: /posición final/i }));
+    expect(within(card).getByRole("img")).toHaveAccessibleName(/posición final/i);
     expect(within(card).getByRole("link", { name: /Ver técnica en YouTube/i })).toBeInTheDocument();
+  });
+
+  it("gives every exercise a visual (photo or drawing), never the empty placeholder", () => {
+    render(<ExerciseCatalog />);
+    expect(screen.queryByText(/Sin ilustración/i)).not.toBeInTheDocument();
+    expect(screen.getAllByRole("img")).toHaveLength(KETTLEBELL_EXERCISES.length);
   });
 });

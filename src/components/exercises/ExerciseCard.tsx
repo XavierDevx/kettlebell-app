@@ -6,6 +6,8 @@ import { Play } from "@phosphor-icons/react";
 import { MUSCLE_DEFINITIONS } from "@/domain/muscle-relations";
 import type { KettlebellExercise } from "@/domain/types";
 import { getIllustrationFrames, getVideoUrl } from "@/lib/exercise-media";
+import { POSE_DRAWINGS } from "@/lib/pose-figure/poses";
+import { PoseFigure } from "./PoseFigure";
 
 interface ExerciseCardProps {
   exercise: KettlebellExercise;
@@ -14,22 +16,37 @@ interface ExerciseCardProps {
 }
 
 function ExerciseMedia({ exercise }: { exercise: KettlebellExercise }) {
-  const frames = getIllustrationFrames(exercise);
+  const photos = getIllustrationFrames(exercise);
+  const drawing = POSE_DRAWINGS[exercise.id];
   const [frame, setFrame] = useState<0 | 1>(0);
   const isEnd = frame === 1;
+  const position = isEnd ? "final" : "inicial";
+  const hasVisual = photos.length === 2 || drawing !== undefined;
 
   return (
     <div className="mt-3 space-y-2">
-      {frames.length === 2 ? (
+      {hasVisual ? (
         <div>
-          {/* eslint-disable-next-line @next/next/no-img-element -- exportación estática, imagen ya optimizada */}
-          <img
-            src={frames[frame]}
-            alt={`${exercise.name} — posición ${isEnd ? "final" : "inicial"}`}
-            loading="lazy"
-            decoding="async"
-            className="w-full aspect-[3/2] object-cover rounded-[2px] border border-[var(--border-technical)] bg-[var(--bg-surface)]"
-          />
+          {photos.length === 2 ? (
+            // eslint-disable-next-line @next/next/no-img-element -- exportación estática, imagen ya optimizada
+            <img
+              src={photos[frame]}
+              alt={`${exercise.name} — posición ${position}`}
+              loading="lazy"
+              decoding="async"
+              className="w-full aspect-[3/2] object-cover rounded-[2px] border border-[var(--border-technical)] bg-[var(--bg-surface)]"
+            />
+          ) : (
+            <>
+              <PoseFigure
+                pose={drawing![frame]}
+                label={`${exercise.name} — posición ${position} (dibujo esquemático)`}
+              />
+              <p className="font-mono-tech text-[10px] text-[var(--text-secondary)] mt-1">
+                Dibujo esquemático
+              </p>
+            </>
+          )}
           <button
             type="button"
             onClick={() => setFrame(isEnd ? 0 : 1)}
