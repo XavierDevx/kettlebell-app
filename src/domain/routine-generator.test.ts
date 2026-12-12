@@ -9,15 +9,6 @@ import { generateWeeklyRoutine } from "./routine-generator";
 import { ROUTINE_CATALOG, isFormatType } from "./routine-catalog";
 import { routineConfigSchema } from "./schemas";
 import { MUSCLE_IDS, ROUTINE_TYPES } from "./types";
-import type { RoutineType } from "./types";
-
-// Tipos cuya generación aún no está implementada (se vacía tarea a tarea).
-const PENDING_TYPES: ReadonlySet<RoutineType> = new Set<RoutineType>([
-  "emom",
-  "amrap",
-  "tabata",
-  "circuito",
-]);
 
 describe("routineConfigSchema", () => {
   it("accepts valid bounds (1-60 min, 1-7 days)", () => {
@@ -210,7 +201,6 @@ describe("Arnold and Push-Pull splits", () => {
 describe("generateWeeklyRoutine", () => {
   it("generates exact day count and matching duration across all splits and frequencies", () => {
     for (const routineType of ROUTINE_TYPES) {
-      if (PENDING_TYPES.has(routineType)) continue;
       for (const frequency of [1, 2] as const) {
         for (const daysCount of [1, 4, 7]) {
           for (const durationMinutes of [1, 15, 35, 60]) {

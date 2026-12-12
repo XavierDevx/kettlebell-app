@@ -1,23 +1,21 @@
 import { distributeMusclesAcrossDays } from "./free-routine";
 import { KETTLEBELL_EXERCISES } from "./kettlebell-exercises";
 import { MUSCLE_DEFINITIONS } from "./muscle-relations";
-import { ROUTINE_CATALOG } from "./routine-catalog";
+import {
+  pickExercises,
+  prescribeExercise,
+  type DayTemplate,
+} from "./routine-helpers";
+import { ROUTINE_CATALOG, isFormatType } from "./routine-catalog";
+import { buildFormatBlocks, buildFormatTemplates } from "./routine-formats";
 import { routineConfigSchema } from "./schemas";
 import type {
   DayWorkout,
-  KettlebellExercise,
   MuscleId,
-  PrescribedExercise,
   RoutineConfig,
   WeeklyRoutine,
   WorkoutBlock,
 } from "./types";
-
-interface DayTemplate {
-  focusTitle: string;
-  targetMuscles: readonly MuscleId[];
-  intensityBias: "strength" | "hypertrophy" | "conditioning" | "recovery";
-}
 
 const PUSH_MUSCLES: readonly MuscleId[] = ["chest", "shoulders", "triceps", "core"];
 const PULL_MUSCLES: readonly MuscleId[] = [
@@ -58,26 +56,6 @@ const ALL_MUSCLES: readonly MuscleId[] = [
   "core",
   "forearms",
 ];
-
-function seededRandom(seed: number): () => number {
-  let state = (seed + 1) >>> 0;
-  return () => {
-    state = (1664525 * state + 1013904223) >>> 0;
-    return state / 4294967296;
-  };
-}
-
-function shuffleWithSeed<T>(items: readonly T[], seed: number): T[] {
-  const copy = [...items];
-  const rand = seededRandom(seed);
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(rand() * (i + 1));
-    const temp = copy[i]!;
-    copy[i] = copy[j]!;
-    copy[j] = temp;
-  }
-  return copy;
-}
 
 function buildDayTemplates(
   config: RoutineConfig
@@ -463,6 +441,10 @@ function buildDayTemplates(
     };
   }
 
+  if (isFormatType(routineType)) {
+    return { templates: buildFormatTemplates(routineType, daysCount) };
+  }
+
   if (routineType !== "fullbody") {
     throw new Error(`Tipo de rutina aún no soportado: ${routineType}`);
   }
@@ -491,130 +473,6 @@ function buildDayTemplates(
       : undefined;
 
   return { templates: fullbodyTemplates, adaptationNote };
-}
-
-function scoreExerciseForDay(
-  exercise: KettlebellExercise,
-  template: DayTemplate
-): number {
-  let score = 0;
-  for (const muscle of template.targetMuscles) {
-    if (exercise.primaryMuscles.includes(muscle)) {
-      score += 4;
-    } else if (exercise.secondaryMuscles.includes(muscle)) {
-      score += 1.5;
-    }
-  }
-
-  if (
-    template.intensityBias === "strength" &&
-    (exercise.pattern === "Sentadilla" ||
-      exercise.pattern === "Bisagra" ||
-      exercise.pattern === "Empuje" ||
-      exercise.pattern === "Tracción")
-  ) {
-    score += 2;
-  }
-
-  if (
-    template.intensityBias === "conditioning" &&
-    (exercise.pattern === "Balístico" ||
-      exercise.pattern === "Complejo" ||
-      exercise.pattern === "Acarreo")
-  ) {
-    score += 2.5;
-  }
-
-  if (
-    template.intensityBias === "recovery" &&
-    (exercise.pattern === "Core" ||
-      exercise.pattern === "Acarreo" ||
-      exercise.level === "Principiante")
-  ) {
-    score += 3;
-  }
-
-  return score;
-}
-
-function prescribeExercise(
-  exercise: KettlebellExercise,
-  durationMinutes: number,
-  bias: DayTemplate["intensityBias"],
-  blockType: WorkoutBlock["blockType"]
-): PrescribedExercise {
-  const timeScale = durationMinutes <= 10 ? 0.5 : durationMinutes <= 25 ? 0.75 : 1;
-  let sets = Math.max(2, Math.round(exercise.defaultSets * timeScale));
-  let repsOrTime = exercise.defaultRepsOrTime;
-  let restSeconds = exercise.defaultRestSeconds;
-  let intensityCue = "RPE 7–8 · Control técnico limpio";
-
-  if (durationMinutes <= 5) {
-    sets = 2;
-    repsOrTime =
-      exercise.pattern === "Balístico" || exercise.pattern === "Acarreo"
-        ? "30s trabajo"
-        : "8-10 reps";
-    restSeconds = 20;
-    intensityCue = "Formato exprés continuo · Transiciones rápidas";
-  } else if (blockType === "warmup") {
-    sets = 2;
-    repsOrTime = exercise.pattern === "Core" ? "6/lado" : "8-10 reps";
-    restSeconds = 30;
-    intensityCue = "Carga ligera · Activación y movilidad articular";
-  } else if (blockType === "conditioning") {
-    sets = Math.max(2, Math.min(4, sets));
-    restSeconds = Math.min(45, restSeconds);
-    intensityCue = "Ritmo constante · Densidad metabólica";
-  } else if (bias === "strength") {
-    intensityCue = "RPE 8 · Pausa firme y máxima tensión";
-  } else if (bias === "recovery") {
-    sets = 2;
-    restSeconds = 45;
-    intensityCue = "RPE 5–6 · Fluidez respiratoria y control";
-  }
-
-  return {
-    exercise,
-    sets,
-    repsOrTime,
-    restSeconds,
-    intensityCue,
-  };
-}
-
-function pickExercises(
-  pool: readonly KettlebellExercise[],
-  template: DayTemplate,
-  count: number,
-  usedIds: Set<string>,
-  seed: number,
-  predicate?: (ex: KettlebellExercise) => boolean
-): KettlebellExercise[] {
-  const candidates = shuffleWithSeed(pool, seed)
-    .filter((ex) => !usedIds.has(ex.id) && (predicate ? predicate(ex) : true))
-    .map((ex) => ({ ex, score: scoreExerciseForDay(ex, template) }))
-    .sort((a, b) => b.score - a.score);
-
-  const chosen: KettlebellExercise[] = [];
-  for (const item of candidates) {
-    if (chosen.length >= count) break;
-    chosen.push(item.ex);
-    usedIds.add(item.ex.id);
-  }
-
-  if (chosen.length < count) {
-    const fallback = shuffleWithSeed(pool, seed + 17).filter(
-      (ex) => !usedIds.has(ex.id)
-    );
-    for (const ex of fallback) {
-      if (chosen.length >= count) break;
-      chosen.push(ex);
-      usedIds.add(ex.id);
-    }
-  }
-
-  return chosen;
 }
 
 function buildBlocksForDay(
@@ -966,11 +824,15 @@ export function generateWeeklyRoutine(
   const { templates, adaptationNote } = buildDayTemplates(config);
 
   const days: DayWorkout[] = templates.map((template, index) => {
-    const blocks = buildBlocksForDay(
-      template,
-      config.durationMinutes,
-      config.seed * 31 + (index + 1) * 17
-    );
+    const daySeed = config.seed * 31 + (index + 1) * 17;
+    const blocks = isFormatType(config.routineType)
+      ? buildFormatBlocks(
+          config.routineType,
+          template,
+          config.durationMinutes,
+          daySeed
+        )
+      : buildBlocksForDay(template, config.durationMinutes, daySeed);
     const totalMinutes = blocks.reduce(
       (acc, block) => acc + block.allocatedMinutes,
       0
@@ -993,7 +855,9 @@ export function generateWeeklyRoutine(
         ? `Frecuencia ${config.daysCount}x semana`
         : config.routineType === "libre"
           ? "Selección libre"
-          : "División por grupos";
+          : isFormatType(config.routineType)
+            ? `Formato ${ROUTINE_CATALOG[config.routineType].code}`
+            : "División por grupos";
 
   return {
     config,
