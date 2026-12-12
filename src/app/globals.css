@@ -6,7 +6,6 @@
   color-scheme: light;
   --bg-canvas: #F2F3F5;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #E7EAEE;
   --text-primary: #0D0E10;
   --text-secondary: #4B5563;
   --accent-primary: #E62E2D;
@@ -23,7 +22,6 @@
   color-scheme: dark;
   --bg-canvas: #0D0E10;
   --bg-surface: #16181D;
-  --bg-subtle: #1F232B;
   --text-primary: #F2F3F5;
   --text-secondary: #9CA3AF;
   --accent-primary: #E62E2D;

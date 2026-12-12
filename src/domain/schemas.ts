@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { MUSCLE_IDS, ROUTINE_TYPES } from "./types";
 
-export const routineTypeSchema = z.enum(ROUTINE_TYPES);
+const routineTypeSchema = z.enum(ROUTINE_TYPES);
 
-export const frequencySchema = z.union([z.literal(1), z.literal(2)]);
+const frequencySchema = z.union([z.literal(1), z.literal(2)]);
 
 export const muscleIdSchema = z.enum(MUSCLE_IDS);
 
@@ -36,4 +36,3 @@ export const routineConfigSchema = z
 
 export const themeModeSchema = z.enum(["light", "dark"]);
 
-export type ValidatedRoutineConfig = z.infer<typeof routineConfigSchema>;

@@ -13,7 +13,7 @@ const lerpAngle = (a: number, b: number, t: number) => {
 const smoothstep = (x: number) => x * x * (3 - 2 * x);
 
 /** Duración de un ciclo completo (ida y vuelta) en milisegundos. */
-export const ANIMATION_PERIOD_MS = 2800;
+const ANIMATION_PERIOD_MS = 2800;
 
 /** Duración del ciclo: 2,8 s con dos poses y 1,8 s más por cada fase extra. */
 export function animationPeriod(poseCount: number): number {

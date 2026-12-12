@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 export type AppMode = "planificador" | "ejercicios";
 
 /** Cualquier hash desconocido cae en el planificador. */
-export function parseMode(hash: string): AppMode {
+function parseMode(hash: string): AppMode {
   return hash.replace(/^#\/?/, "") === "ejercicios" ? "ejercicios" : "planificador";
 }
 

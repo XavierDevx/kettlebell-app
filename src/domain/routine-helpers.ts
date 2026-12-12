@@ -11,7 +11,7 @@ export interface DayTemplate {
   intensityBias: "strength" | "hypertrophy" | "conditioning" | "recovery";
 }
 
-export function seededRandom(seed: number): () => number {
+function seededRandom(seed: number): () => number {
   let state = (seed + 1) >>> 0;
   return () => {
     state = (1664525 * state + 1013904223) >>> 0;
@@ -19,7 +19,7 @@ export function seededRandom(seed: number): () => number {
   };
 }
 
-export function shuffleWithSeed<T>(items: readonly T[], seed: number): T[] {
+function shuffleWithSeed<T>(items: readonly T[], seed: number): T[] {
   const copy = [...items];
   const rand = seededRandom(seed);
   for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -31,7 +31,7 @@ export function shuffleWithSeed<T>(items: readonly T[], seed: number): T[] {
   return copy;
 }
 
-export function scoreExerciseForDay(
+function scoreExerciseForDay(
   exercise: KettlebellExercise,
   template: DayTemplate
 ): number {
