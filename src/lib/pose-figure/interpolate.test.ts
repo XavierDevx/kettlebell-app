@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { computeSkeleton } from "./geometry";
-import type { Vec } from "./geometry";
-import { animationProgress, lerpPose } from "./interpolate";
+import type { Pose, Vec } from "./geometry";
+import { animationPeriod, animationProgress, lerpPose, lerpSequence } from "./interpolate";
 import { POSE_DRAWINGS } from "./poses";
 
 const near = (a: Vec, b: Vec) =>
@@ -9,7 +9,9 @@ const near = (a: Vec, b: Vec) =>
 
 describe("lerpPose", () => {
   it("returns the first pose at t=0 and the second at t=1 for every drawing", () => {
-    for (const [id, [a, b]] of Object.entries(POSE_DRAWINGS)) {
+    for (const [id, poses] of Object.entries(POSE_DRAWINGS)) {
+      const a = poses[0]!;
+      const b = poses[poses.length - 1]!;
       const s0 = computeSkeleton(lerpPose(a, b, 0));
       const sa = computeSkeleton(a);
       const s1 = computeSkeleton(lerpPose(a, b, 1));
@@ -22,16 +24,17 @@ describe("lerpPose", () => {
   });
 
   it("moves the hip to the midpoint at t=0.5", () => {
-    const [a, b] = POSE_DRAWINGS["kb-goblet-squat"]!;
+    const [a, b] = POSE_DRAWINGS["kb-goblet-squat"] as [Pose, Pose];
     const mid = lerpPose(a, b, 0.5);
     expect(mid.hip[0]).toBeCloseTo((a.hip[0] + b.hip[0]) / 2, 6);
     expect(mid.hip[1]).toBeCloseTo((a.hip[1] + b.hip[1]) / 2, 6);
   });
 
   it("keeps every joint finite and inside the drawing area through the whole motion", () => {
-    for (const [id, [a, b]] of Object.entries(POSE_DRAWINGS)) {
-      for (let step = 0; step <= 20; step++) {
-        const sk = computeSkeleton(lerpPose(a, b, step / 20));
+    for (const [id, poses] of Object.entries(POSE_DRAWINGS)) {
+      for (let step = 0; step <= 60; step++) {
+        const u = step / 60;
+        const sk = computeSkeleton(lerpSequence(poses, u));
         const points: Vec[] = [
           sk.hip, sk.shoulder, sk.head, sk.nearKnee, sk.nearAnkle, sk.nearElbow,
           sk.nearWrist, ...sk.bells.map((bell) => bell.center),
@@ -39,17 +42,17 @@ describe("lerpPose", () => {
         ];
         for (const [x, y] of points) {
           expect(Number.isFinite(x) && Number.isFinite(y), id).toBe(true);
-          expect(x, `${id} t=${step / 20} x=${x}`).toBeGreaterThan(0);
-          expect(x, `${id} t=${step / 20} x=${x}`).toBeLessThan(200);
-          expect(y, `${id} t=${step / 20} y=${y}`).toBeGreaterThan(-10);
-          expect(y, `${id} t=${step / 20} y=${y}`).toBeLessThan(130);
+          expect(x, `${id} u=${u} x=${x}`).toBeGreaterThan(0);
+          expect(x, `${id} u=${u} x=${x}`).toBeLessThan(200);
+          expect(y, `${id} u=${u} y=${y}`).toBeGreaterThan(-10);
+          expect(y, `${id} u=${u} y=${y}`).toBeLessThan(130);
         }
       }
     }
   });
 
   it("draws a far limb that exists in only one frame without losing it", () => {
-    const [a, b] = POSE_DRAWINGS["kb-deadbug-pullover"]!;
+    const [a, b] = POSE_DRAWINGS["kb-deadbug-pullover"] as [Pose, Pose];
     expect(a.farFoot).toBeUndefined();
     expect(b.farFoot).toBeDefined();
     expect(computeSkeleton(lerpPose(a, b, 0.5)).far?.ankle).toBeDefined();
@@ -73,5 +76,33 @@ describe("animationProgress", () => {
       expect(value).toBeLessThanOrEqual(1);
       previous = value;
     }
+  });
+});
+
+describe("lerpSequence", () => {
+  const poses = POSE_DRAWINGS["kb-turkish-getup"]!;
+
+  it("passes exactly through every keyframe", () => {
+    expect(poses.length).toBeGreaterThanOrEqual(5);
+    poses.forEach((pose, index) => {
+      const sk = computeSkeleton(lerpSequence(poses, index / (poses.length - 1)));
+      expect(near(sk.hip, pose.hip), `fase ${index + 1}`).toBe(true);
+      expect(near(sk.nearWrist, computeSkeleton(pose).nearWrist), `mano fase ${index + 1}`).toBe(true);
+    });
+  });
+
+  it("clamps outside 0..1 and equals lerpPose for two keyframes", () => {
+    expect(near(computeSkeleton(lerpSequence(poses, -1)).hip, poses[0]!.hip)).toBe(true);
+    expect(near(computeSkeleton(lerpSequence(poses, 2)).hip, poses[poses.length - 1]!.hip)).toBe(true);
+    const [a, b] = POSE_DRAWINGS["kb-goblet-squat"] as [Pose, Pose];
+    expect(near(lerpSequence([a, b], 0.3).hip, lerpPose(a, b, 0.3).hip)).toBe(true);
+  });
+});
+
+describe("animationPeriod", () => {
+  it("lasts 2.8 s for two poses and longer with more phases", () => {
+    expect(animationPeriod(2)).toBe(2800);
+    expect(animationPeriod(6)).toBeGreaterThan(animationPeriod(3));
+    expect(animationPeriod(6)).toBeLessThanOrEqual(12000);
   });
 });

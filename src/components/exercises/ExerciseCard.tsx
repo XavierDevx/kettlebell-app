@@ -29,11 +29,18 @@ function ExerciseMedia({
   animateByDefault: boolean;
 }) {
   const drawing = POSE_DRAWINGS[exercise.id];
-  const [frame, setFrame] = useState<0 | 1>(0);
+  const [frame, setFrame] = useState(0);
   // null = sigue el valor global; true/false = decisión propia de esta tarjeta.
   const [override, setOverride] = useState<boolean | null>(null);
   const playing = override ?? animateByDefault;
-  const isEnd = frame === 1;
+  const total = drawing?.length ?? 2;
+  const isEnd = frame === total - 1;
+  const nextLabel =
+    total === 2
+      ? isEnd
+        ? "Ver posición inicial"
+        : "Ver posición final"
+      : `Siguiente fase (${frame + 1}/${total})`;
 
   return (
     <div className="mt-3 space-y-2">
@@ -46,8 +53,8 @@ function ExerciseMedia({
             />
           ) : (
             <PoseFigure
-              pose={drawing[frame]}
-              label={`${exercise.name} — posición ${isEnd ? "final" : "inicial"} (dibujo esquemático)`}
+              pose={drawing[frame]!}
+              label={`${exercise.name} — ${total === 2 ? `posición ${isEnd ? "final" : "inicial"}` : `fase ${frame + 1} de ${total}`} (dibujo esquemático)`}
             />
           )}
           <p className="font-mono-tech text-[10px] text-[var(--text-secondary)] mt-1">
@@ -70,10 +77,10 @@ function ExerciseMedia({
             {!playing && (
               <button
                 type="button"
-                onClick={() => setFrame(isEnd ? 0 : 1)}
+                onClick={() => setFrame(isEnd ? 0 : frame + 1)}
                 className={MEDIA_BUTTON_CLASS}
               >
-                {isEnd ? "Ver posición inicial" : "Ver posición final"}
+                {nextLabel}
               </button>
             )}
           </div>

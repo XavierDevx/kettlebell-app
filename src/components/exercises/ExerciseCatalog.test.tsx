@@ -97,4 +97,17 @@ describe("ExerciseCatalog", () => {
       KETTLEBELL_EXERCISES.length - 1
     );
   });
+
+  it("steps through the phases of a multi-phase exercise and wraps around", () => {
+    render(<ExerciseCatalog />);
+    fireEvent.change(screen.getByLabelText("Buscar ejercicio"), { target: { value: "turco" } });
+    const card = cards()[0]!;
+    expect(within(card).getByRole("img")).toHaveAccessibleName(/fase 1 de 6/i);
+    for (let phase = 2; phase <= 6; phase++) {
+      fireEvent.click(within(card).getByRole("button", { name: /Siguiente fase/i }));
+      expect(within(card).getByRole("img")).toHaveAccessibleName(new RegExp(`fase ${phase} de 6`, "i"));
+    }
+    fireEvent.click(within(card).getByRole("button", { name: /Siguiente fase/i }));
+    expect(within(card).getByRole("img")).toHaveAccessibleName(/fase 1 de 6/i);
+  });
 });

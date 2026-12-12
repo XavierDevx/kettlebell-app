@@ -47,7 +47,7 @@ describe("pose drawings", () => {
 
   it("keep every joint finite and inside the drawing area", () => {
     for (const [id, frames] of Object.entries(POSE_DRAWINGS)) {
-      expect(frames).toHaveLength(2);
+      expect(frames.length, id).toBeGreaterThanOrEqual(2);
       for (const pose of frames) {
         const sk = computeSkeleton(pose);
         const points: Vec[] = [
@@ -68,15 +68,18 @@ describe("pose drawings", () => {
     }
   });
 
-  it("make the two frames of an exercise visibly different", () => {
-    for (const [id, [a, b]] of Object.entries(POSE_DRAWINGS)) {
-      const sa = computeSkeleton(a);
-      const sb = computeSkeleton(b);
-      const moved =
-        dist(sa.hip, sb.hip) + dist(sa.nearWrist, sb.nearWrist) + dist(sa.nearAnkle, sb.nearAnkle) +
-        (sa.far?.ankle && sb.far?.ankle ? dist(sa.far.ankle, sb.far.ankle) : 0) +
-        (sa.far?.wrist && sb.far?.wrist ? dist(sa.far.wrist, sb.far.wrist) : 0);
-      expect(moved, `${id} no cambia entre posiciones`).toBeGreaterThan(8);
+  it("make every consecutive pair of poses visibly different", () => {
+    for (const [id, poses] of Object.entries(POSE_DRAWINGS)) {
+      for (let i = 1; i < poses.length; i++) {
+        const sa = computeSkeleton(poses[i - 1]!);
+        const sb = computeSkeleton(poses[i]!);
+        const moved =
+          dist(sa.hip, sb.hip) + dist(sa.nearWrist, sb.nearWrist) + dist(sa.nearAnkle, sb.nearAnkle) +
+          (sa.far?.ankle && sb.far?.ankle ? dist(sa.far.ankle, sb.far.ankle) : 0) +
+          (sa.far?.wrist && sb.far?.wrist ? dist(sa.far.wrist, sb.far.wrist) : 0) +
+          Math.abs(poses[i]!.torso - poses[i - 1]!.torso) / 4;
+        expect(moved, `${id}: fase ${i} y ${i + 1} casi iguales`).toBeGreaterThan(8);
+      }
     }
   });
 });

@@ -1,11 +1,12 @@
 import type { Pose } from "./geometry";
 
 /**
- * Dibujos esquemáticos (inicio, final) de los ejercicios sin fotografía.
+ * Dibujos esquemáticos (poses clave, del inicio al final) de los ejercicios sin fotografía.
  * Coordenadas absolutas: lienzo 200 de ancho, suelo en y=124, figura mirando a +x.
  * Ver la guía de ángulos y `bend` en `geometry.ts`.
  */
-type Frames = readonly [Pose, Pose];
+/** Dos o más poses clave, de la posición inicial a la final. */
+type Frames = readonly Pose[];
 
 const STAND = { hip: [100, 71], torso: 180, nearFoot: [100, 119] } as const;
 const HINGE_START = {
@@ -293,10 +294,6 @@ export const POSE_DRAWINGS: Readonly<Record<string, Frames>> = {
       bells: [{ hand: "near", offset: [-7, 0] }],
     },
   ],
-  "kb-clean-and-press": [
-    { ...HINGE_START, bells: [{ hand: "near", offset: [-5, 8] }] },
-    { ...OVERHEAD, bells: [{ hand: "near", offset: [2, -8] }] },
-  ],
   "kb-halo": [
     { ...STAND, nearHand: [108, 33], nearElbow: 1, bells: [{ hand: "near", offset: [4, 2] }] },
     { ...STAND, nearHand: [91, 24], nearElbow: -1, bells: [{ hand: "near", offset: [-4, -1] }] },
@@ -325,14 +322,6 @@ export const POSE_DRAWINGS: Readonly<Record<string, Frames>> = {
       nearHand: [126, 104],
       bells: [{ hand: "near", offset: [0, 9] }],
     },
-  ],
-  "kb-clean": [
-    { ...HINGE_START, bells: [{ hand: "near", offset: [-5, 8] }] },
-    { ...STAND, nearHand: [107, 43], nearElbow: -1, bells: [{ hand: "near", offset: [4, -4] }] },
-  ],
-  "kb-snatch": [
-    { ...HINGE_START, bells: [{ hand: "near", offset: [-5, 8] }] },
-    { ...OVERHEAD, bells: [{ hand: "near", offset: [2, -8] }] },
   ],
   "kb-goblet-squat": [
     { ...STAND, nearHand: [104, 52], nearElbow: -1, bells: [{ hand: "near", offset: [0, 6] }] },
@@ -370,17 +359,6 @@ export const POSE_DRAWINGS: Readonly<Record<string, Frames>> = {
         { hand: "far", offset: [3, -5] },
       ],
     },
-  ],
-  "kb-push-press": [
-    {
-      hip: [100, 76],
-      torso: 180,
-      nearFoot: [100, 119],
-      nearHand: [107, 48],
-      nearElbow: -1,
-      bells: [{ hand: "near", offset: [4, -5] }],
-    },
-    { ...OVERHEAD, bells: [{ hand: "near", offset: [2, -8] }] },
   ],
   "kb-floor-press": [
     { ...SUPINE, nearHand: [82, 100], nearElbow: -1, bells: [{ hand: "near", offset: [0, -7] }] },
@@ -449,16 +427,6 @@ export const POSE_DRAWINGS: Readonly<Record<string, Frames>> = {
       ],
     },
   ],
-  "kb-turkish-getup": [
-    {
-      ...SUPINE,
-      farFoot: [158, 118],
-      farToe: [164, 112],
-      nearHand: [78, 86],
-      bells: [{ hand: "near", offset: [0, -8] }],
-    },
-    { ...OVERHEAD, bells: [{ hand: "near", offset: [2, -8] }] },
-  ],
   // Vista frontal: la cadera se desplaza a un lado y el tronco se inclina al otro.
   "kb-windmill": [
     {
@@ -480,6 +448,76 @@ export const POSE_DRAWINGS: Readonly<Record<string, Frames>> = {
       bells: [{ hand: "near", offset: [0, -8] }],
     },
   ],
+  // Turkish get-up en 6 fases: tumbado → codo → mano → puente → media rodilla → de pie.
+  "kb-turkish-getup": [
+    {
+      ...SUPINE,
+      farFoot: [158, 118],
+      farToe: [164, 112],
+      nearHand: [78, 86],
+      bells: [{ hand: "near", offset: [0, -8] }],
+    },
+    {
+      hip: [112, 118],
+      torso: -135,
+      nearFoot: [132, 120],
+      nearToe: [138, 121],
+      farFoot: [158, 118],
+      farToe: [164, 112],
+      nearHand: [90, 62],
+      farHand: [80, 121],
+      bells: [{ hand: "near", offset: [0, -8] }],
+    },
+    {
+      hip: [112, 118],
+      torso: -160,
+      nearFoot: [132, 120],
+      nearToe: [138, 121],
+      farFoot: [158, 118],
+      farToe: [164, 112],
+      nearHand: [101, 54],
+      farHand: [92, 118],
+      bells: [{ hand: "near", offset: [0, -8] }],
+    },
+    {
+      hip: [108, 100],
+      torso: -110,
+      nearFoot: [132, 120],
+      nearToe: [138, 121],
+      farFoot: [152, 116],
+      farToe: [158, 112],
+      nearHand: [78, 56],
+      farHand: [84, 118],
+      bells: [{ hand: "near", offset: [0, -8] }],
+    },
+    {
+      hip: [104, 92],
+      torso: -175,
+      nearFoot: [128, 119],
+      farFoot: [78, 118],
+      farToe: [70, 121],
+      nearHand: [101, 25],
+      farHand: [116, 92],
+      bells: [{ hand: "near", offset: [0, -8] }],
+    },
+    { ...OVERHEAD, bells: [{ hand: "near", offset: [2, -8] }] },
+  ],
+  "kb-clean-and-press": [
+    { ...HINGE_START, bells: [{ hand: "near", offset: [-5, 8] }] },
+    { ...STAND, nearHand: [112, 60], nearElbow: 1, bells: [{ hand: "near", offset: [3, 5] }] },
+    { ...STAND, nearHand: [107, 43], nearElbow: -1, bells: [{ hand: "near", offset: [4, -4] }] },
+    { ...OVERHEAD, bells: [{ hand: "near", offset: [2, -8] }] },
+  ],
+  "kb-snatch": [
+    { ...HINGE_START, bells: [{ hand: "near", offset: [-5, 8] }] },
+    { ...STAND, nearHand: [112, 56], nearElbow: 1, bells: [{ hand: "near", offset: [3, 6] }] },
+    { ...OVERHEAD, bells: [{ hand: "near", offset: [2, -8] }] },
+  ],
+  "kb-clean": [
+    { ...HINGE_START, bells: [{ hand: "near", offset: [-5, 8] }] },
+    { ...STAND, nearHand: [112, 60], nearElbow: 1, bells: [{ hand: "near", offset: [3, 5] }] },
+    { ...STAND, nearHand: [107, 43], nearElbow: -1, bells: [{ hand: "near", offset: [4, -4] }] },
+  ],
   "kb-thruster": [
     {
       hip: [84, 96],
@@ -488,6 +526,19 @@ export const POSE_DRAWINGS: Readonly<Record<string, Frames>> = {
       nearHand: [105, 60],
       nearElbow: -1,
       bells: [{ hand: "near", offset: [4, -4] }],
+    },
+    { ...STAND, nearHand: [107, 43], nearElbow: -1, bells: [{ hand: "near", offset: [4, -4] }] },
+    { ...OVERHEAD, bells: [{ hand: "near", offset: [2, -8] }] },
+  ],
+  "kb-push-press": [
+    { ...STAND, nearHand: [107, 43], nearElbow: -1, bells: [{ hand: "near", offset: [4, -5] }] },
+    {
+      hip: [100, 76],
+      torso: 180,
+      nearFoot: [100, 119],
+      nearHand: [107, 48],
+      nearElbow: -1,
+      bells: [{ hand: "near", offset: [4, -5] }],
     },
     { ...OVERHEAD, bells: [{ hand: "near", offset: [2, -8] }] },
   ],

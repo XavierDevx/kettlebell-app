@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Pose } from "@/lib/pose-figure/geometry";
-import { animationProgress, lerpPose } from "@/lib/pose-figure/interpolate";
+import { animationPeriod, animationProgress, lerpSequence } from "@/lib/pose-figure/interpolate";
 import { PoseFigure } from "./PoseFigure";
 
 interface PoseAnimationProps {
-  frames: readonly [Pose, Pose];
+  frames: readonly Pose[];
   label: string;
 }
 
@@ -18,6 +18,7 @@ export function PoseAnimation({ frames, label }: PoseAnimationProps) {
   const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(true);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const period = animationPeriod(frames.length);
 
   useEffect(() => {
     const element = wrapperRef.current;
@@ -34,16 +35,16 @@ export function PoseAnimation({ frames, label }: PoseAnimationProps) {
     let frameId = 0;
     const start = performance.now();
     const tick = (now: number) => {
-      setProgress(animationProgress(now - start));
+      setProgress(animationProgress(now - start, period));
       frameId = requestAnimationFrame(tick);
     };
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
-  }, [visible]);
+  }, [visible, period]);
 
   return (
     <div ref={wrapperRef}>
-      <PoseFigure pose={lerpPose(frames[0], frames[1], progress)} label={label} />
+      <PoseFigure pose={lerpSequence(frames, progress)} label={label} />
     </div>
   );
 }

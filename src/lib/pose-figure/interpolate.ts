@@ -15,6 +15,11 @@ const smoothstep = (x: number) => x * x * (3 - 2 * x);
 /** Duración de un ciclo completo (ida y vuelta) en milisegundos. */
 export const ANIMATION_PERIOD_MS = 2800;
 
+/** Duración del ciclo: 2,8 s con dos poses y 1,8 s más por cada fase extra. */
+export function animationPeriod(poseCount: number): number {
+  return ANIMATION_PERIOD_MS + Math.max(0, poseCount - 2) * 1800;
+}
+
 /**
  * Progreso 0..1 entre la posición inicial y la final para un tiempo dado.
  * Ciclo: ida (40 %), pausa arriba (10 %), vuelta (40 %), pausa abajo (10 %).
@@ -74,4 +79,15 @@ export function lerpPose(a: Pose, b: Pose, t: number): Pose {
     bells: lerpBells(a.bells ?? [], b.bells ?? [], t),
     bench: pick(a.bench, b.bench),
   };
+}
+
+/**
+ * Pose en la posición `u` (0..1) de una secuencia de poses clave: recorre
+ * todas en orden, repartiendo el tiempo a partes iguales entre fases.
+ */
+export function lerpSequence(poses: readonly Pose[], u: number): Pose {
+  if (poses.length === 1) return poses[0]!;
+  const position = Math.min(Math.max(u, 0), 1) * (poses.length - 1);
+  const index = Math.min(Math.floor(position), poses.length - 2);
+  return lerpPose(poses[index]!, poses[index + 1]!, position - index);
 }
