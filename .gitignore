@@ -29,3 +29,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# agent / tooling files (kept local, not published)
+/.agents/
+/GEMINI.md
+/AGENTS.md
+/CLAUDE.md
+/skills-lock.json
