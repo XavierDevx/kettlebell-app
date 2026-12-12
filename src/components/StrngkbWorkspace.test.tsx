@@ -22,7 +22,7 @@ describe("StrngkbWorkspace", () => {
   it("updates generated days and duration when user configures routine", () => {
     render(<StrngkbWorkspace />);
 
-    fireEvent.click(screen.getByRole("button", { name: /Fullbody/i }));
+    fireEvent.click(screen.getByRole("radio", { name: /Fullbody/i }));
     fireEvent.click(screen.getByRole("button", { name: "3 días" }));
     fireEvent.click(screen.getByRole("button", { name: "45m" }));
 
@@ -68,5 +68,34 @@ describe("StrngkbWorkspace", () => {
     expect(
       within(mapSection).getByText(/Floor Press Unilateral con Kettlebell/i)
     ).toBeInTheDocument();
+  });
+
+  it("shows a muscle picker for Libre and warns instead of crashing with none selected", () => {
+    render(<StrngkbWorkspace />);
+    fireEvent.click(screen.getByRole("radio", { name: /Libre/i }));
+
+    const picker = screen.getByRole("group", { name: /Músculos a trabajar/i });
+    const pressed = within(picker)
+      .getAllByRole("button")
+      .filter((b) => b.getAttribute("aria-pressed") === "true");
+    expect(within(picker).getAllByRole("button")).toHaveLength(12);
+    expect(pressed.length).toBeGreaterThan(0);
+
+    for (const button of pressed) fireEvent.click(button);
+    expect(screen.getByRole("alert")).toHaveTextContent(/al menos un músculo/i);
+    expect(
+      screen.queryByRole("heading", { name: /Rutina Generada/i })
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(within(picker).getByRole("button", { name: /Glúteos/i }));
+    expect(screen.getByRole("heading", { name: /Rutina Generada/i })).toBeInTheDocument();
+  });
+
+  it("hides the weekly frequency picker for formats and shows the protocol", () => {
+    render(<StrngkbWorkspace />);
+    expect(screen.getByRole("button", { name: /Frecuencia 1/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: /EMOM/i }));
+    expect(screen.queryByRole("button", { name: /Frecuencia 1/i })).not.toBeInTheDocument();
+    expect(screen.getAllByText(/EMOM \d+ min/).length).toBeGreaterThan(0);
   });
 });

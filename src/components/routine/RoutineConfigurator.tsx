@@ -1,44 +1,23 @@
 "use client";
 
 import { ArrowsClockwise, Clock, CalendarBlank, Barbell } from "@phosphor-icons/react";
-import type { FrequencyOption, RoutineConfig, RoutineType } from "@/domain/types";
+import { MUSCLE_DEFINITIONS } from "@/domain/muscle-relations";
+import { ROUTINE_CATALOG } from "@/domain/routine-catalog";
+import { MUSCLE_IDS } from "@/domain/types";
+import type {
+  FrequencyOption,
+  MuscleId,
+  RoutineConfig,
+  RoutineType,
+} from "@/domain/types";
+import { RoutineTypeCarousel } from "./RoutineTypeCarousel";
 
 interface RoutineConfiguratorProps {
   config: RoutineConfig;
   onChange: (next: RoutineConfig) => void;
 }
 
-const ROUTINE_OPTIONS: readonly {
-  value: RoutineType;
-  code: string;
-  label: string;
-  hint: string;
-}[] = [
-  {
-    value: "weider",
-    code: "WEIDER",
-    label: "Weider",
-    hint: "Por grupos musculares",
-  },
-  {
-    value: "ppl",
-    code: "PPL",
-    label: "Push / Pull / Legs",
-    hint: "Empuje, tracción y pierna",
-  },
-  {
-    value: "upper_lower",
-    code: "UPPER / LOWER",
-    label: "Upper - Lower",
-    hint: "Tren superior e inferior",
-  },
-  {
-    value: "fullbody",
-    code: "FULLBODY",
-    label: "Fullbody",
-    hint: "Cuerpo completo cada día",
-  },
-];
+const DEFAULT_FREE_MUSCLES: readonly MuscleId[] = ["chest", "glutes", "upper_back"];
 
 const DURATION_PRESETS = [10, 20, 30, 45, 60] as const;
 const DAY_OPTIONS = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -47,11 +26,25 @@ export function RoutineConfigurator({
   config,
   onChange,
 }: RoutineConfiguratorProps) {
-  const supportsFrequency =
-    config.routineType === "ppl" || config.routineType === "upper_lower";
+  const entry = ROUTINE_CATALOG[config.routineType];
+  const supportsFrequency = entry.supportsFrequency;
+  const freeMuscles = config.freeMuscles ?? [];
 
   const handleRoutineTypeChange = (routineType: RoutineType) => {
-    onChange({ ...config, routineType });
+    const needsDefaults =
+      routineType === "libre" && freeMuscles.length === 0 && !config.freeMuscles;
+    onChange({
+      ...config,
+      routineType,
+      ...(needsDefaults ? { freeMuscles: DEFAULT_FREE_MUSCLES } : {}),
+    });
+  };
+
+  const handleToggleMuscle = (muscleId: MuscleId) => {
+    const next = freeMuscles.includes(muscleId)
+      ? freeMuscles.filter((id) => id !== muscleId)
+      : [...freeMuscles, muscleId];
+    onChange({ ...config, freeMuscles: next });
   };
 
   const handleFrequencyChange = (frequency: FrequencyOption) => {
@@ -110,42 +103,53 @@ export function RoutineConfigurator({
               Tipo de rutina
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
-            {ROUTINE_OPTIONS.map((option) => {
-              const isSelected = config.routineType === option.value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => handleRoutineTypeChange(option.value)}
-                  aria-pressed={isSelected}
-                  className={`text-left min-h-[64px] p-3 rounded-[3px] border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
-                    isSelected
-                      ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white"
-                      : "border-[var(--border-technical)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-                  }`}
+          <RoutineTypeCarousel
+            value={config.routineType}
+            onChange={handleRoutineTypeChange}
+          />
+
+          {config.routineType === "libre" && (
+            <div className="mt-4">
+              <span
+                id="free-muscles-label"
+                className="block font-mono-tech text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-2.5"
+              >
+                Músculos a trabajar
+              </span>
+              <div
+                role="group"
+                aria-labelledby="free-muscles-label"
+                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"
+              >
+                {MUSCLE_IDS.map((muscleId) => {
+                  const active = freeMuscles.includes(muscleId);
+                  return (
+                    <button
+                      key={muscleId}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => handleToggleMuscle(muscleId)}
+                      className={`min-h-[44px] px-2.5 py-2 rounded-[3px] border font-mono-tech text-xs font-bold uppercase transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
+                        active
+                          ? "border-[var(--border-strong)] bg-[var(--text-primary)] text-[var(--bg-surface)]"
+                          : "border-[var(--border-technical)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+                      }`}
+                    >
+                      {MUSCLE_DEFINITIONS[muscleId].name}
+                    </button>
+                  );
+                })}
+              </div>
+              {freeMuscles.length === 0 && (
+                <p
+                  role="alert"
+                  className="mt-2.5 text-xs font-bold text-[var(--accent-primary)]"
                 >
-                  <span
-                    className={`block font-mono-tech text-[11px] font-bold uppercase tracking-wider ${
-                      isSelected ? "text-white/90" : "text-[var(--accent-primary)]"
-                    }`}
-                  >
-                    {option.code}
-                  </span>
-                  <span className="block font-bold text-sm mt-0.5">
-                    {option.label}
-                  </span>
-                  <span
-                    className={`block text-xs mt-0.5 ${
-                      isSelected ? "text-white/85" : "text-[var(--text-secondary)]"
-                    }`}
-                  >
-                    {option.hint}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                  Elige al menos un músculo para generar la rutina libre.
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Frecuencia (cuando aplica) + Días + Duración */}
@@ -191,7 +195,11 @@ export function RoutineConfigurator({
               <div className="min-h-[48px] px-3 py-2.5 rounded-[3px] border border-[var(--border-technical)] bg-[var(--bg-canvas)] text-xs text-[var(--text-secondary)] flex items-center">
                 {config.routineType === "fullbody"
                   ? "Frecuencia automática según días seleccionados."
-                  : "División Weider distribuida en los días elegidos."}
+                  : config.routineType === "libre"
+                    ? "Cada músculo elegido se reparte entre los días seleccionados."
+                    : entry.family === "formato"
+                      ? "El foco rota cada día y el tiempo se organiza según el formato."
+                      : "División distribuida en los días elegidos."}
               </div>
             )}
           </div>

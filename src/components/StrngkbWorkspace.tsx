@@ -7,6 +7,7 @@ import { RoutineConfigurator } from "@/components/routine/RoutineConfigurator";
 import { RoutineViewer } from "@/components/routine/RoutineViewer";
 import { MuscleExplorerSection } from "@/components/body-map/MuscleExercisePanel";
 import { generateWeeklyRoutine } from "@/domain/routine-generator";
+import { routineConfigSchema } from "@/domain/schemas";
 import type { MuscleId, RoutineConfig } from "@/domain/types";
 
 const INITIAL_CONFIG: RoutineConfig = {
@@ -24,7 +25,13 @@ export function StrngkbWorkspace() {
   const [includeRelated, setIncludeRelated] = useState(true);
   const [multiSelect, setMultiSelect] = useState(false);
 
-  const routine = useMemo(() => generateWeeklyRoutine(config), [config]);
+  const routine = useMemo(
+    () =>
+      routineConfigSchema.safeParse(config).success
+        ? generateWeeklyRoutine(config)
+        : null,
+    [config]
+  );
 
   const handleSelectMuscle = (muscleId: MuscleId) => {
     setSelectedMuscles((prev) => {
@@ -150,7 +157,7 @@ export function StrngkbWorkspace() {
         {/* Bloque 1: Generador y Rutina */}
         <div id="generador-rutinas" className="space-y-5 scroll-mt-24">
           <RoutineConfigurator config={config} onChange={setConfig} />
-          <RoutineViewer routine={routine} />
+          {routine && <RoutineViewer routine={routine} />}
         </div>
 
         {/* Bloque 2: Mapa Corporal Interactivo */}
