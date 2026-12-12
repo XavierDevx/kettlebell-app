@@ -22,6 +22,7 @@ export function ExerciseCatalog() {
   const [query, setQuery] = useState("");
   const [pattern, setPattern] = useState(ALL);
   const [level, setLevel] = useState(ALL);
+  const [animateAll, setAnimateAll] = useState(false);
 
   const results = useMemo(() => {
     const needle = normalize(query);
@@ -48,7 +49,7 @@ export function ExerciseCatalog() {
         Catálogo Completo de Ejercicios
       </h2>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
         <div>
           <label htmlFor="catalog-search" className={LABEL_CLASS}>
             Buscar ejercicio
@@ -98,6 +99,21 @@ export function ExerciseCatalog() {
             ))}
           </select>
         </div>
+        <div>
+          <span className={LABEL_CLASS}>Movimiento</span>
+          <button
+            type="button"
+            aria-pressed={animateAll}
+            onClick={() => setAnimateAll((value) => !value)}
+            className={`w-full min-h-[44px] px-3 rounded-[3px] border font-mono-tech text-xs font-bold uppercase transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
+              animateAll
+                ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white"
+                : "border-[var(--border-technical)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+            }`}
+          >
+            {animateAll ? "Animación: ON" : "Animación: OFF"}
+          </button>
+        </div>
       </div>
 
       <p
@@ -112,9 +128,13 @@ export function ExerciseCatalog() {
           Ningún ejercicio coincide con los filtros.
         </p>
       ) : (
-        <div className="mt-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+        <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
           {results.map((exercise) => (
-            <ExerciseCard key={exercise.id} exercise={exercise} />
+            <ExerciseCard
+              key={exercise.id}
+              exercise={exercise}
+              animateByDefault={animateAll}
+            />
           ))}
         </div>
       )}

@@ -18,7 +18,7 @@ export function PoseFigure({ pose, label }: PoseFigureProps) {
       viewBox="0 -10 200 140"
       role="img"
       aria-label={label}
-      className="w-full aspect-[3/2] rounded-[2px] border border-[var(--border-technical)] bg-[var(--bg-surface)]"
+      className="block w-full max-w-xl mx-auto aspect-[3/2] rounded-[2px] border border-[var(--border-technical)] bg-[var(--bg-surface)]"
     >
       <line x1="8" y1={FLOOR_Y} x2="192" y2={FLOOR_Y} stroke="var(--border-strong)" strokeWidth="1.5" />
       {pose.bench && (

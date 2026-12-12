@@ -100,7 +100,7 @@ function arm(shoulder: Vec, hand: Vec, bend: Bend) {
 function leg(hip: Vec, foot: Vec, bend: Bend) {
   return solveTwoBone(hip, foot, LIMB.thigh, LIMB.shin, bend);
 }
-const defaultToe = (ankle: Vec): Vec => [ankle[0] + 10, ankle[1] + 5];
+export const defaultToe = (ankle: Vec): Vec => [ankle[0] + 10, ankle[1] + 5];
 
 export function computeSkeleton(pose: Pose): Skeleton {
   const rad = (pose.torso * Math.PI) / 180;

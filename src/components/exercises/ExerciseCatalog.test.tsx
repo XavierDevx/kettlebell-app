@@ -65,4 +65,36 @@ describe("ExerciseCatalog", () => {
     expect(screen.queryByText(/Sin ilustración/i)).not.toBeInTheDocument();
     expect(screen.getAllByRole("img")).toHaveLength(KETTLEBELL_EXERCISES.length);
   });
+
+  it("animates a single card and lets it pause again", () => {
+    render(<ExerciseCatalog />);
+    fireEvent.change(screen.getByLabelText("Buscar ejercicio"), { target: { value: "goblet" } });
+    const card = cards()[0]!;
+
+    const animate = within(card).getByRole("button", { name: "Animar" });
+    expect(animate).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(animate);
+
+    expect(within(card).getByRole("img")).toHaveAccessibleName(/animación/i);
+    const pause = within(card).getByRole("button", { name: /Pausar animación/i });
+    expect(pause).toHaveAttribute("aria-pressed", "true");
+    expect(within(card).queryByRole("button", { name: /posición final/i })).not.toBeInTheDocument();
+
+    fireEvent.click(pause);
+    expect(within(card).getByRole("img")).toHaveAccessibleName(/posición inicial/i);
+  });
+
+  it("animates every card with the global switch, while each card can opt out", () => {
+    render(<ExerciseCatalog />);
+    fireEvent.click(screen.getByRole("button", { name: /Animación: OFF/i }));
+    expect(screen.getByRole("button", { name: /Animación: ON/i })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getAllByRole("button", { name: /Pausar animación/i })).toHaveLength(
+      KETTLEBELL_EXERCISES.length
+    );
+
+    fireEvent.click(screen.getAllByRole("button", { name: /Pausar animación/i })[0]!);
+    expect(screen.getAllByRole("button", { name: /Pausar animación/i })).toHaveLength(
+      KETTLEBELL_EXERCISES.length - 1
+    );
+  });
 });

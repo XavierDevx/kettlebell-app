@@ -2,42 +2,81 @@
 
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Play } from "@phosphor-icons/react";
+import { Pause, Play } from "@phosphor-icons/react";
 import { MUSCLE_DEFINITIONS } from "@/domain/muscle-relations";
 import type { KettlebellExercise } from "@/domain/types";
 import { getVideoUrl } from "@/lib/exercise-media";
 import { POSE_DRAWINGS } from "@/lib/pose-figure/poses";
+import { PoseAnimation } from "./PoseAnimation";
 import { PoseFigure } from "./PoseFigure";
 
 interface ExerciseCardProps {
   exercise: KettlebellExercise;
   /** Etiqueta opcional a la derecha del título (p. ej. "Primario" / "Relacionado"). */
   badge?: ReactNode;
+  /** Animar la figura de entrada; cada tarjeta puede cambiarlo con su propio botón. */
+  animateByDefault?: boolean;
 }
 
-function ExerciseMedia({ exercise }: { exercise: KettlebellExercise }) {
+const MEDIA_BUTTON_CLASS =
+  "min-h-[44px] px-3 rounded-[2px] border border-[var(--border-technical)] bg-[var(--bg-surface)] font-mono-tech text-[11px] font-bold uppercase text-[var(--text-primary)] cursor-pointer hover:border-[var(--border-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]";
+
+function ExerciseMedia({
+  exercise,
+  animateByDefault,
+}: {
+  exercise: KettlebellExercise;
+  animateByDefault: boolean;
+}) {
   const drawing = POSE_DRAWINGS[exercise.id];
   const [frame, setFrame] = useState<0 | 1>(0);
+  // null = sigue el valor global; true/false = decisión propia de esta tarjeta.
+  const [override, setOverride] = useState<boolean | null>(null);
+  const playing = override ?? animateByDefault;
   const isEnd = frame === 1;
 
   return (
     <div className="mt-3 space-y-2">
       {drawing ? (
         <div>
-          <PoseFigure
-            pose={drawing[frame]}
-            label={`${exercise.name} — posición ${isEnd ? "final" : "inicial"} (dibujo esquemático)`}
-          />
+          {playing ? (
+            <PoseAnimation
+              frames={drawing}
+              label={`${exercise.name} — animación entre la posición inicial y la final (dibujo esquemático)`}
+            />
+          ) : (
+            <PoseFigure
+              pose={drawing[frame]}
+              label={`${exercise.name} — posición ${isEnd ? "final" : "inicial"} (dibujo esquemático)`}
+            />
+          )}
           <p className="font-mono-tech text-[10px] text-[var(--text-secondary)] mt-1">
             Dibujo esquemático
           </p>
-          <button
-            type="button"
-            onClick={() => setFrame(isEnd ? 0 : 1)}
-            className="mt-1.5 min-h-[44px] px-3 rounded-[2px] border border-[var(--border-technical)] bg-[var(--bg-surface)] font-mono-tech text-[11px] font-bold uppercase text-[var(--text-primary)] cursor-pointer hover:border-[var(--border-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
-          >
-            {isEnd ? "Ver posición inicial" : "Ver posición final"}
-          </button>
+          <div className="mt-1.5 flex flex-wrap gap-2">
+            <button
+              type="button"
+              aria-pressed={playing}
+              onClick={() => setOverride(!playing)}
+              className={`${MEDIA_BUTTON_CLASS} inline-flex items-center gap-1.5`}
+            >
+              {playing ? (
+                <Pause size={14} weight="fill" aria-hidden="true" />
+              ) : (
+                <Play size={14} weight="fill" aria-hidden="true" />
+              )}
+              {playing ? "Pausar animación" : "Animar"}
+            </button>
+            {!playing && (
+              <button
+                type="button"
+                onClick={() => setFrame(isEnd ? 0 : 1)}
+                className={MEDIA_BUTTON_CLASS}
+              >
+                {isEnd ? "Ver posición inicial" : "Ver posición final"}
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <div className="px-3 py-4 rounded-[2px] border border-dashed border-[var(--border-technical)] text-xs text-[var(--text-secondary)]">
@@ -59,7 +98,11 @@ function ExerciseMedia({ exercise }: { exercise: KettlebellExercise }) {
   );
 }
 
-export function ExerciseCard({ exercise, badge }: ExerciseCardProps) {
+export function ExerciseCard({
+  exercise,
+  badge,
+  animateByDefault = false,
+}: ExerciseCardProps) {
   return (
     <article className="border border-[var(--border-technical)] bg-[var(--bg-canvas)] rounded-[2px] p-3.5">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -99,7 +142,7 @@ export function ExerciseCard({ exercise, badge }: ExerciseCardProps) {
         ))}
       </ul>
 
-      <ExerciseMedia exercise={exercise} />
+      <ExerciseMedia exercise={exercise} animateByDefault={animateByDefault} />
     </article>
   );
 }
