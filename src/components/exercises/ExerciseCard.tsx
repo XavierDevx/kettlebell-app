@@ -6,6 +6,7 @@ import { Pause, Play } from "@phosphor-icons/react";
 import { MUSCLE_DEFINITIONS } from "@/domain/muscle-relations";
 import type { KettlebellExercise } from "@/domain/types";
 import { getVideoUrl } from "@/lib/exercise-media";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { PHASE_WEIGHTS, POSE_DRAWINGS } from "@/lib/pose-figure/poses";
 import { PoseAnimation } from "./PoseAnimation";
 import { PoseFigure } from "./PoseFigure";
@@ -32,7 +33,10 @@ function ExerciseMedia({
   const [frame, setFrame] = useState(0);
   // null = sigue el valor global; true/false = decisión propia de esta tarjeta.
   const [override, setOverride] = useState<boolean | null>(null);
-  const playing = override ?? animateByDefault;
+  // Con "reducir movimiento" el interruptor global no arranca nada solo;
+  // el botón de cada tarjeta sigue siendo una decisión explícita del usuario.
+  const reducedMotion = useReducedMotion();
+  const playing = override ?? (animateByDefault && !reducedMotion);
   const total = drawing?.length ?? 2;
   const isEnd = frame === total - 1;
   const nextLabel =

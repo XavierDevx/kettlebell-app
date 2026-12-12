@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { KETTLEBELL_EXERCISES } from "@/domain/kettlebell-exercises";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { ExerciseCard } from "./ExerciseCard";
 
 const ALL = "todos";
@@ -23,6 +24,7 @@ export function ExerciseCatalog() {
   const [pattern, setPattern] = useState(ALL);
   const [level, setLevel] = useState(ALL);
   const [animateAll, setAnimateAll] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   const results = useMemo(() => {
     const needle = normalize(query);
@@ -113,6 +115,12 @@ export function ExerciseCatalog() {
           >
             {animateAll ? "Animación: ON" : "Animación: OFF"}
           </button>
+          {reducedMotion && (
+            <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+              Tu sistema pide reducir el movimiento: las figuras no se animan solas.
+              Usa «Animar» en cada tarjeta para verlas.
+            </p>
+          )}
         </div>
       </div>
 

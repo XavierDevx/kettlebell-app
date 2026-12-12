@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { KETTLEBELL_EXERCISES } from "@/domain/kettlebell-exercises";
 import { ExerciseCatalog } from "./ExerciseCatalog";
 
@@ -109,5 +109,29 @@ describe("ExerciseCatalog", () => {
     }
     fireEvent.click(within(card).getByRole("button", { name: /Siguiente fase/i }));
     expect(within(card).getByRole("img")).toHaveAccessibleName(/fase 1 de 6/i);
+  });
+
+  describe("with prefers-reduced-motion", () => {
+    beforeEach(() => {
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: query.includes("reduce"),
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }));
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("does not autoplay from the global switch but still lets a card animate on request", () => {
+      render(<ExerciseCatalog />);
+      fireEvent.click(screen.getByRole("button", { name: /Animación: OFF/i }));
+      expect(screen.getByText(/reducir el movimiento/i)).toBeInTheDocument();
+      expect(screen.queryAllByRole("button", { name: /Pausar animación/i })).toHaveLength(0);
+
+      fireEvent.change(screen.getByLabelText("Buscar ejercicio"), { target: { value: "goblet" } });
+      const card = cards()[0]!;
+      fireEvent.click(within(card).getByRole("button", { name: "Animar" }));
+      expect(within(card).getByRole("button", { name: /Pausar animación/i })).toBeInTheDocument();
+    });
   });
 });
