@@ -37,3 +37,6 @@ next-env.d.ts
 /CLAUDE.md
 /skills-lock.json
 /docs/superpowers/
+
+# Informe de revisión: solo en local
+/docs/informe-final.md
