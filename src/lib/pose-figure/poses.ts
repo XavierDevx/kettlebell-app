@@ -32,20 +32,6 @@ const PLANK = {
 const WALK_B = { hip: [100, 73], torso: 180, nearFoot: [87, 119], farFoot: [113, 119] } as const;
 
 export const POSE_DRAWINGS: Readonly<Record<string, Frames>> = {
-  "kb-two-hand-swing": [
-    { ...HINGE_START, bells: [{ hand: "near", offset: [-5, 8] }] },
-    { ...STAND, nearHand: [131, 40], bells: [{ hand: "near", offset: [9, 2] }] },
-  ],
-  "kb-rdl": [
-    { ...STAND, nearHand: [105, 69], bells: [{ hand: "near", offset: [1, 10] }] },
-    {
-      hip: [86, 78],
-      torso: 100,
-      nearFoot: [100, 119],
-      nearHand: [123, 103],
-      bells: [{ hand: "near", offset: [0, 9] }],
-    },
-  ],
   "kb-sumo-deadlift": [
     {
       hip: [92, 88],
@@ -302,38 +288,6 @@ export const POSE_DRAWINGS: Readonly<Record<string, Frames>> = {
     { ...STAND, nearHand: [92, 30], nearElbow: 1, bells: [{ hand: "near", offset: [-3, 5] }] },
     { ...OVERHEAD, bells: [{ hand: "near", offset: [1, -8] }] },
   ],
-  "kb-one-arm-swing": [
-    { ...HINGE_START, farHand: [90, 88], bells: [{ hand: "near", offset: [-5, 8] }] },
-    {
-      ...STAND,
-      nearHand: [131, 40],
-      farHand: [88, 50],
-      bells: [{ hand: "near", offset: [9, 2] }],
-    },
-  ],
-  "kb-single-leg-rdl": [
-    { ...STAND, nearHand: [105, 69], bells: [{ hand: "near", offset: [1, 10] }] },
-    {
-      hip: [90, 76],
-      torso: 95,
-      nearFoot: [100, 119],
-      farFoot: [42, 80],
-      farToe: [36, 86],
-      nearHand: [126, 104],
-      bells: [{ hand: "near", offset: [0, 9] }],
-    },
-  ],
-  "kb-goblet-squat": [
-    { ...STAND, nearHand: [104, 52], nearElbow: -1, bells: [{ hand: "near", offset: [0, 6] }] },
-    {
-      hip: [84, 96],
-      torso: 160,
-      nearFoot: [100, 119],
-      nearHand: [106, 70],
-      nearElbow: -1,
-      bells: [{ hand: "near", offset: [0, 6] }],
-    },
-  ],
   "kb-double-front-squat": [
     {
       ...STAND,
@@ -428,26 +382,6 @@ export const POSE_DRAWINGS: Readonly<Record<string, Frames>> = {
     },
   ],
   // Vista frontal: la cadera se desplaza a un lado y el tronco se inclina al otro.
-  "kb-windmill": [
-    {
-      hip: [100, 76],
-      torso: 180,
-      nearFoot: [88, 119],
-      farFoot: [112, 119],
-      nearHand: [101, 10],
-      farHand: [92, 72],
-      bells: [{ hand: "near", offset: [2, -8] }],
-    },
-    {
-      hip: [86, 80],
-      torso: 135,
-      nearFoot: [88, 119],
-      farFoot: [112, 119],
-      nearHand: [111, 24],
-      farHand: [102, 88],
-      bells: [{ hand: "near", offset: [0, -8] }],
-    },
-  ],
   // Turkish get-up en 6 fases: tumbado → codo → mano → puente → media rodilla → de pie.
   "kb-turkish-getup": [
     {
@@ -542,4 +476,136 @@ export const POSE_DRAWINGS: Readonly<Record<string, Frames>> = {
     },
     { ...OVERHEAD, bells: [{ hand: "near", offset: [2, -8] }] },
   ],
+  // Swing: cadera atrás → impulso de cadera (la pesa sube) → flotación arriba.
+  "kb-two-hand-swing": [
+    { ...HINGE_START, bells: [{ hand: "near", offset: [-5, 8] }] },
+    {
+      hip: [97, 75],
+      torso: 150,
+      nearFoot: [100, 119],
+      nearHand: [118, 70],
+      bells: [{ hand: "near", offset: [6, 5] }],
+    },
+    { ...STAND, nearHand: [131, 40], bells: [{ hand: "near", offset: [9, 2] }] },
+  ],
+  "kb-one-arm-swing": [
+    { ...HINGE_START, farHand: [90, 88], bells: [{ hand: "near", offset: [-5, 8] }] },
+    {
+      hip: [97, 75],
+      torso: 150,
+      nearFoot: [100, 119],
+      nearHand: [118, 70],
+      farHand: [90, 70],
+      bells: [{ hand: "near", offset: [6, 5] }],
+    },
+    {
+      ...STAND,
+      nearHand: [131, 40],
+      farHand: [88, 50],
+      bells: [{ hand: "near", offset: [9, 2] }],
+    },
+  ],
+  "kb-rdl": [
+    { ...STAND, nearHand: [105, 69], bells: [{ hand: "near", offset: [1, 10] }] },
+    {
+      hip: [90, 75],
+      torso: 140,
+      nearFoot: [100, 119],
+      nearHand: [113, 83],
+      bells: [{ hand: "near", offset: [0, 9] }],
+    },
+    {
+      hip: [86, 78],
+      torso: 100,
+      nearFoot: [100, 119],
+      nearHand: [123, 103],
+      bells: [{ hand: "near", offset: [0, 9] }],
+    },
+  ],
+  "kb-single-leg-rdl": [
+    { ...STAND, nearHand: [105, 69], bells: [{ hand: "near", offset: [1, 10] }] },
+    {
+      hip: [95, 73],
+      torso: 135,
+      nearFoot: [100, 119],
+      farFoot: [72, 105],
+      farToe: [66, 109],
+      nearHand: [116, 89],
+      bells: [{ hand: "near", offset: [1, 10] }],
+    },
+    {
+      hip: [90, 76],
+      torso: 95,
+      nearFoot: [100, 119],
+      farFoot: [42, 80],
+      farToe: [36, 86],
+      nearHand: [126, 104],
+      bells: [{ hand: "near", offset: [0, 9] }],
+    },
+  ],
+  "kb-goblet-squat": [
+    { ...STAND, nearHand: [104, 52], nearElbow: -1, bells: [{ hand: "near", offset: [0, 6] }] },
+    {
+      hip: [92, 84],
+      torso: 170,
+      nearFoot: [100, 119],
+      nearHand: [105, 61],
+      nearElbow: -1,
+      bells: [{ hand: "near", offset: [0, 6] }],
+    },
+    {
+      hip: [84, 96],
+      torso: 160,
+      nearFoot: [100, 119],
+      nearHand: [106, 70],
+      nearElbow: -1,
+      bells: [{ hand: "near", offset: [0, 6] }],
+    },
+  ],
+  // Vista frontal: la cadera se desplaza a un lado y el tronco se inclina al otro.
+  "kb-windmill": [
+    {
+      hip: [100, 76],
+      torso: 180,
+      nearFoot: [88, 119],
+      farFoot: [112, 119],
+      nearHand: [101, 10],
+      farHand: [92, 72],
+      bells: [{ hand: "near", offset: [2, -8] }],
+    },
+    {
+      hip: [93, 78],
+      torso: 160,
+      nearFoot: [88, 119],
+      farFoot: [112, 119],
+      nearHand: [106, 15],
+      farHand: [97, 80],
+      bells: [{ hand: "near", offset: [1, -8] }],
+    },
+    {
+      hip: [86, 80],
+      torso: 135,
+      nearFoot: [88, 119],
+      farFoot: [112, 119],
+      nearHand: [111, 24],
+      farHand: [102, 88],
+      bells: [{ hand: "near", offset: [0, -8] }],
+    },
+  ],
+};
+
+/**
+ * Duración relativa de cada tramo entre poses clave (uno por tramo; mayor =
+ * más lento). Solo en movimientos cuyas fases no duran lo mismo en la realidad.
+ */
+export const PHASE_WEIGHTS: Readonly<Record<string, readonly number[]>> = {
+  // Subir del suelo es lo más lento; el último paso, ponerse de pie, es más ágil.
+  "kb-turkish-getup": [1, 1.5, 1.5, 1.2, 1],
+  // Cargada rápida y press controlado.
+  "kb-clean-and-press": [0.8, 0.8, 1.6],
+  // Swing: el impulso de cadera es explosivo, la flotación es lenta.
+  "kb-two-hand-swing": [0.7, 1.3],
+  "kb-one-arm-swing": [0.7, 1.3],
+  // Sentadilla: bajar con control.
+  "kb-goblet-squat": [1.2, 1.2],
 };

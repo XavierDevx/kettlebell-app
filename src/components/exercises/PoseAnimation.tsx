@@ -8,13 +8,15 @@ import { PoseFigure } from "./PoseFigure";
 interface PoseAnimationProps {
   frames: readonly Pose[];
   label: string;
+  /** Duración relativa de cada tramo entre poses (ver `PHASE_WEIGHTS`). */
+  weights?: readonly number[];
 }
 
 /**
  * Anima la figura entre la posición inicial y la final (ida y vuelta, en bucle).
  * Solo avanza mientras es visible en pantalla para no gastar CPU con 36 tarjetas.
  */
-export function PoseAnimation({ frames, label }: PoseAnimationProps) {
+export function PoseAnimation({ frames, label, weights }: PoseAnimationProps) {
   const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(true);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -44,7 +46,7 @@ export function PoseAnimation({ frames, label }: PoseAnimationProps) {
 
   return (
     <div ref={wrapperRef}>
-      <PoseFigure pose={lerpSequence(frames, progress)} label={label} />
+      <PoseFigure pose={lerpSequence(frames, progress, weights)} label={label} />
     </div>
   );
 }

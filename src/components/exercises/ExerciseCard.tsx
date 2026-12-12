@@ -6,7 +6,7 @@ import { Pause, Play } from "@phosphor-icons/react";
 import { MUSCLE_DEFINITIONS } from "@/domain/muscle-relations";
 import type { KettlebellExercise } from "@/domain/types";
 import { getVideoUrl } from "@/lib/exercise-media";
-import { POSE_DRAWINGS } from "@/lib/pose-figure/poses";
+import { PHASE_WEIGHTS, POSE_DRAWINGS } from "@/lib/pose-figure/poses";
 import { PoseAnimation } from "./PoseAnimation";
 import { PoseFigure } from "./PoseFigure";
 
@@ -49,6 +49,7 @@ function ExerciseMedia({
           {playing ? (
             <PoseAnimation
               frames={drawing}
+              weights={PHASE_WEIGHTS[exercise.id]}
               label={`${exercise.name} — animación entre la posición inicial y la final (dibujo esquemático)`}
             />
           ) : (

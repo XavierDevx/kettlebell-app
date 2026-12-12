@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { computeSkeleton } from "./geometry";
 import type { Pose, Vec } from "./geometry";
 import { animationPeriod, animationProgress, lerpPose, lerpSequence } from "./interpolate";
-import { POSE_DRAWINGS } from "./poses";
+import { PHASE_WEIGHTS, POSE_DRAWINGS } from "./poses";
 
 const near = (a: Vec, b: Vec) =>
   Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-6;
@@ -82,10 +82,13 @@ describe("animationProgress", () => {
 describe("lerpSequence", () => {
   const poses = POSE_DRAWINGS["kb-turkish-getup"]!;
 
-  it("passes exactly through every keyframe", () => {
+  it("passes exactly through every keyframe, at the cumulative weight of its phases", () => {
     expect(poses.length).toBeGreaterThanOrEqual(5);
+    const weights = PHASE_WEIGHTS["kb-turkish-getup"]!;
+    const total = weights.reduce((a, b) => a + b, 0);
     poses.forEach((pose, index) => {
-      const sk = computeSkeleton(lerpSequence(poses, index / (poses.length - 1)));
+      const elapsed = weights.slice(0, index).reduce((a, b) => a + b, 0);
+      const sk = computeSkeleton(lerpSequence(poses, elapsed / total, weights));
       expect(near(sk.hip, pose.hip), `fase ${index + 1}`).toBe(true);
       expect(near(sk.nearWrist, computeSkeleton(pose).nearWrist), `mano fase ${index + 1}`).toBe(true);
     });
@@ -96,6 +99,22 @@ describe("lerpSequence", () => {
     expect(near(computeSkeleton(lerpSequence(poses, 2)).hip, poses[poses.length - 1]!.hip)).toBe(true);
     const [a, b] = POSE_DRAWINGS["kb-goblet-squat"] as [Pose, Pose];
     expect(near(lerpSequence([a, b], 0.3).hip, lerpPose(a, b, 0.3).hip)).toBe(true);
+  });
+});
+
+describe("PHASE_WEIGHTS", () => {
+  it("gives every weighted exercise one positive weight per phase", () => {
+    for (const [id, weights] of Object.entries(PHASE_WEIGHTS)) {
+      expect(weights, id).toHaveLength(POSE_DRAWINGS[id]!.length - 1);
+      weights.forEach((w) => expect(w).toBeGreaterThan(0));
+    }
+  });
+
+  it("spends proportionally more time on a heavier phase", () => {
+    const [a, b, c] = POSE_DRAWINGS["kb-clean-and-press"]!.slice(0, 3) as [Pose, Pose, Pose];
+    // pesos 1 y 3: el primer tramo termina al 25 % del recorrido
+    const sk = computeSkeleton(lerpSequence([a, b, c], 0.25, [1, 3]));
+    expect(near(sk.hip, b.hip)).toBe(true);
   });
 });
 

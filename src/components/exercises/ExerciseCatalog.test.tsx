@@ -78,10 +78,10 @@ describe("ExerciseCatalog", () => {
     expect(within(card).getByRole("img")).toHaveAccessibleName(/animación/i);
     const pause = within(card).getByRole("button", { name: /Pausar animación/i });
     expect(pause).toHaveAttribute("aria-pressed", "true");
-    expect(within(card).queryByRole("button", { name: /posición final/i })).not.toBeInTheDocument();
+    expect(within(card).queryByRole("button", { name: /Siguiente fase/i })).not.toBeInTheDocument();
 
     fireEvent.click(pause);
-    expect(within(card).getByRole("img")).toHaveAccessibleName(/posición inicial/i);
+    expect(within(card).getByRole("img")).toHaveAccessibleName(/fase 1 de 3/i);
   });
 
   it("animates every card with the global switch, while each card can opt out", () => {

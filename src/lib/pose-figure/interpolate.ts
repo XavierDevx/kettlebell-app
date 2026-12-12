@@ -82,12 +82,25 @@ export function lerpPose(a: Pose, b: Pose, t: number): Pose {
 }
 
 /**
- * Pose en la posición `u` (0..1) de una secuencia de poses clave: recorre
- * todas en orden, repartiendo el tiempo a partes iguales entre fases.
+ * Pose en la posición `u` (0..1) de una secuencia de poses clave. Sin
+ * `weights` reparte el tiempo a partes iguales; con `weights` (uno por tramo,
+ * mayor = más lento) las fases pesadas duran proporcionalmente más.
  */
-export function lerpSequence(poses: readonly Pose[], u: number): Pose {
+export function lerpSequence(
+  poses: readonly Pose[],
+  u: number,
+  weights?: readonly number[]
+): Pose {
   if (poses.length === 1) return poses[0]!;
-  const position = Math.min(Math.max(u, 0), 1) * (poses.length - 1);
-  const index = Math.min(Math.floor(position), poses.length - 2);
-  return lerpPose(poses[index]!, poses[index + 1]!, position - index);
+  const segments = poses.length - 1;
+  const w = weights && weights.length === segments ? weights : Array<number>(segments).fill(1);
+  const total = w.reduce((a, b) => a + b, 0);
+  let remaining = Math.min(Math.max(u, 0), 1) * total;
+  for (let i = 0; i < segments; i++) {
+    if (remaining <= w[i]! || i === segments - 1) {
+      return lerpPose(poses[i]!, poses[i + 1]!, Math.min(remaining / w[i]!, 1));
+    }
+    remaining -= w[i]!;
+  }
+  return poses[poses.length - 1]!;
 }
