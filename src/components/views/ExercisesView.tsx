@@ -1,5 +1,6 @@
 "use client";
 
+import { ExerciseCatalog } from "@/components/exercises/ExerciseCatalog";
 import {
   MuscleExplorerSection,
   type MuscleExplorerSectionProps,
@@ -9,6 +10,7 @@ export function ExercisesView(props: MuscleExplorerSectionProps) {
   return (
     <div className="space-y-6 sm:space-y-8">
       <MuscleExplorerSection {...props} />
+      <ExerciseCatalog />
     </div>
   );
 }

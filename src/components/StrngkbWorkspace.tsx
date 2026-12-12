@@ -103,7 +103,16 @@ export function StrngkbWorkspace() {
           </span>
           <span>
             Entrenamiento funcional, división modular y exportación directa PDF /
-            Excel.
+            Excel. Fotos de ejercicios:{" "}
+            <a
+              href="https://github.com/yuhonas/free-exercise-db"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-[var(--accent-primary)]"
+            >
+              free-exercise-db
+            </a>{" "}
+            (dominio público).
           </span>
         </div>
       </footer>

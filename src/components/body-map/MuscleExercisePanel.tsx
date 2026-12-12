@@ -9,6 +9,7 @@ import {
   getRelatedMuscleSet,
 } from "@/domain/muscle-relations";
 import type { MuscleId } from "@/domain/types";
+import { ExerciseCard } from "@/components/exercises/ExerciseCard";
 import { BodyMapSvg } from "./BodyMapSvg";
 
 export interface MuscleExplorerSectionProps {
@@ -75,7 +76,7 @@ export function MuscleExplorerSection({
       <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[var(--border-technical)]">
         <div>
           <p className="font-mono-tech text-xs font-bold uppercase tracking-wider text-[var(--accent-primary)]">
-            02 // Anatomía Interactiva
+            01 // Anatomía Interactiva
           </p>
           <h2
             id="body-map-heading"
@@ -233,52 +234,17 @@ export function MuscleExplorerSection({
             {matches.map(({ exercise, matchKind }) => {
               const badge = MATCH_BADGE_MAP[matchKind];
               return (
-                <article
+                <ExerciseCard
                   key={exercise.id}
-                  className="border border-[var(--border-technical)] bg-[var(--bg-canvas)] rounded-[2px] p-3.5"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <h4 className="font-bold text-sm sm:text-base text-[var(--text-primary)]">
-                        {exercise.name}
-                      </h4>
-                      <p className="font-mono-tech text-[11px] text-[var(--text-secondary)] mt-0.5">
-                        {exercise.pattern} · {exercise.level} ·{" "}
-                        {exercise.equipmentNote}
-                      </p>
-                    </div>
+                  exercise={exercise}
+                  badge={
                     <span
                       className={`font-mono-tech text-[10px] font-bold uppercase px-2 py-0.5 rounded-[2px] border ${badge.className}`}
                     >
                       {badge.label}
                     </span>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5 mt-2.5">
-                    {exercise.primaryMuscles.map((m) => (
-                      <span
-                        key={m}
-                        className="font-mono-tech text-[10px] font-bold px-1.5 py-0.5 rounded-[2px] bg-[var(--bg-surface)] border border-[var(--border-technical)] text-[var(--text-primary)]"
-                      >
-                        {MUSCLE_DEFINITIONS[m].name}
-                      </span>
-                    ))}
-                    {exercise.secondaryMuscles.map((m) => (
-                      <span
-                        key={m}
-                        className="font-mono-tech text-[10px] px-1.5 py-0.5 rounded-[2px] bg-[var(--bg-surface)] border border-[var(--border-technical)] text-[var(--text-secondary)]"
-                      >
-                        +{MUSCLE_DEFINITIONS[m].name}
-                      </span>
-                    ))}
-                  </div>
-
-                  <ul className="mt-2.5 space-y-1 text-xs text-[var(--text-secondary)] list-disc list-inside">
-                    {exercise.cues.map((cue) => (
-                      <li key={cue}>{cue}</li>
-                    ))}
-                  </ul>
-                </article>
+                  }
+                />
               );
             })}
           </div>
