@@ -1,3 +1,4 @@
+import { formatBlockTitle } from "./block-title";
 import writeXlsxFile, { type Row, type Sheet } from "write-excel-file/browser";
 import { getMuscleDefinition } from "@/domain/muscle-relations";
 import type { WeeklyRoutine } from "@/domain/types";
@@ -82,7 +83,7 @@ export function buildRoutineExcelSheets(
         scheduleRows.push([
           { value: day.label, type: String },
           { value: day.focusTitle, type: String },
-          { value: block.title, type: String },
+          { value: formatBlockTitle(block), type: String },
           { value: block.allocatedMinutes, type: Number },
           { value: item.exercise.name, type: String },
           { value: item.exercise.pattern, type: String },

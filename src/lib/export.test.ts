@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateWeeklyRoutine } from "@/domain/routine-generator";
+import { formatBlockTitle } from "./block-title";
 import { buildRoutineExcelSheets } from "./export-excel";
 import {
   buildRoutineFilename,
@@ -44,5 +45,24 @@ describe("routine exporters", () => {
 
     const scheduleData = (sheets[1] as { data: unknown[] }).data;
     expect(scheduleData.length).toBe(totalExercises + 1);
+  });
+
+  it("appends the format protocol to block titles", () => {
+    const tabata = generateWeeklyRoutine({
+      routineType: "tabata",
+      frequency: 1,
+      durationMinutes: 30,
+      daysCount: 2,
+      seed: 1,
+    });
+    const blocks = tabata.days[0]!.blocks;
+    const protocolBlock = blocks.find((b) => b.protocol)!;
+    expect(formatBlockTitle(protocolBlock)).toContain("Tabata ·");
+    const plain = blocks.find((b) => !b.protocol)!;
+    expect(formatBlockTitle(plain)).toBe(plain.title);
+
+    expect(createRoutinePdfDocument(tabata).output("arraybuffer").byteLength).toBeGreaterThan(1000);
+    const sheets = buildRoutineExcelSheets(tabata);
+    expect(JSON.stringify(sheets[1])).toContain("Tabata ·");
   });
 });

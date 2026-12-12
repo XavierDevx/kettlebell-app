@@ -81,6 +81,12 @@ function DayCard({ day }: { day: DayWorkout }) {
               </span>
             </div>
 
+            {block.protocol && (
+              <p className="font-mono-tech text-xs font-bold text-[var(--accent-primary)] -mt-1 mb-3">
+                {block.protocol.summary}
+              </p>
+            )}
+
             <ul className="space-y-2.5">
               {block.exercises.map((item) => (
                 <li

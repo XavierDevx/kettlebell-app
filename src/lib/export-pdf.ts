@@ -1,3 +1,4 @@
+import { formatBlockTitle } from "./block-title";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { getMuscleDefinition } from "@/domain/muscle-relations";
@@ -85,7 +86,7 @@ export function createRoutinePdfDocument(routine: WeeklyRoutine): jsPDF {
           .map((m) => getMuscleDefinition(m).name)
           .join(", ");
         tableRows.push([
-          `${block.title} (${block.allocatedMinutes}m)`,
+          `${formatBlockTitle(block)} (${block.allocatedMinutes}m)`,
           item.exercise.name,
           muscles,
           `${item.sets} × ${item.repsOrTime}`,
