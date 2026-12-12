@@ -11,7 +11,7 @@ import {
 import type { MuscleId } from "@/domain/types";
 import { BodyMapSvg } from "./BodyMapSvg";
 
-interface MuscleExplorerSectionProps {
+export interface MuscleExplorerSectionProps {
   selectedMuscles: readonly MuscleId[];
   hoveredMuscle: MuscleId | null;
   includeRelated: boolean;

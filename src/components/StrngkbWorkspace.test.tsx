@@ -1,9 +1,16 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { StrngkbWorkspace } from "./StrngkbWorkspace";
 
+const openExercises = () =>
+  fireEvent.click(screen.getByRole("tab", { name: /Ejercicios/i }));
+
+beforeEach(() => {
+  window.location.hash = "";
+});
+
 describe("StrngkbWorkspace", () => {
-  it("renders STRNG:KB brand, routine configurator, and interactive body map", () => {
+  it("renders STRNG:KB brand and the planner mode first", () => {
     render(<StrngkbWorkspace />);
 
     expect(
@@ -13,10 +20,8 @@ describe("StrngkbWorkspace", () => {
       screen.getByRole("heading", { name: /Configurar Plan Kettlebell/i })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", {
-        name: /Mapa Corporal y Ejercicios Kettlebell/i,
-      })
-    ).toBeInTheDocument();
+      screen.queryByRole("heading", { name: /Mapa Corporal y Ejercicios Kettlebell/i })
+    ).not.toBeInTheDocument();
   });
 
   it("updates generated days and duration when user configures routine", () => {
@@ -52,6 +57,7 @@ describe("StrngkbWorkspace", () => {
 
   it("updates exercises when clicking a muscle on the body map and supports related muscles", () => {
     render(<StrngkbWorkspace />);
+    openExercises();
 
     const mapSection = screen.getByRole("region", {
       name: /Mapa Corporal y Ejercicios Kettlebell/i,
@@ -97,5 +103,56 @@ describe("StrngkbWorkspace", () => {
     fireEvent.click(screen.getByRole("radio", { name: /EMOM/i }));
     expect(screen.queryByRole("button", { name: /Frecuencia 1/i })).not.toBeInTheDocument();
     expect(screen.getAllByText(/EMOM \d+ min/).length).toBeGreaterThan(0);
+  });
+
+  it("switches modes showing only one panel and updates the URL hash", () => {
+    render(<StrngkbWorkspace />);
+    expect(screen.getByRole("tab", { name: /Planificador/i })).toHaveAttribute("aria-selected", "true");
+
+    openExercises();
+    expect(window.location.hash).toBe("#ejercicios");
+    expect(screen.getByRole("tab", { name: /Ejercicios/i })).toHaveAttribute("aria-selected", "true");
+    expect(
+      screen.getByRole("heading", { name: /Mapa Corporal y Ejercicios Kettlebell/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: /Configurar Plan Kettlebell/i })
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps the routine configuration when switching modes back and forth", () => {
+    render(<StrngkbWorkspace />);
+    fireEvent.click(screen.getByRole("radio", { name: /Fullbody/i }));
+    fireEvent.click(screen.getByRole("button", { name: "3 días" }));
+    openExercises();
+    fireEvent.click(screen.getByRole("tab", { name: /Planificador/i }));
+    expect(
+      screen.getByRole("heading", { name: /Rutina Generada \(3 Días/i })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /Fullbody/i })).toBeChecked();
+  });
+
+  it("opens the exercises mode directly from #ejercicios and ignores unknown hashes", async () => {
+    window.location.hash = "#ejercicios";
+    const first = render(<StrngkbWorkspace />);
+    expect(
+      await screen.findByRole("heading", { name: /Mapa Corporal y Ejercicios Kettlebell/i })
+    ).toBeInTheDocument();
+    first.unmount();
+
+    window.location.hash = "#xyz";
+    render(<StrngkbWorkspace />);
+    expect(
+      await screen.findByRole("heading", { name: /Configurar Plan Kettlebell/i })
+    ).toBeInTheDocument();
+  });
+
+  it("follows the browser back button (hashchange)", async () => {
+    render(<StrngkbWorkspace />);
+    window.location.hash = "#ejercicios";
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    expect(
+      await screen.findByRole("heading", { name: /Mapa Corporal y Ejercicios Kettlebell/i })
+    ).toBeInTheDocument();
   });
 });
